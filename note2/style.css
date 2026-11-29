@@ -1,0 +1,318 @@
+/* ==========================================
+   3D Billiards Game - Specification Stylesheet
+   Markdown converted HTML
+   ========================================== */
+
+/* ---------- Base / Theme ---------- */
+:root {
+    --bg-color: #f3f5f7;
+    --content-bg: #ffffff;
+    --text-color: #263238;
+    --text-muted: #687780;
+
+    --primary-color: #176b55;
+    --primary-dark: #104c3d;
+    --primary-light: #e6f2ed;
+
+    --border-color: #dce3e8;
+    --table-header-bg: #edf3f1;
+    --code-bg: #f1f4f6;
+
+    --radius: 10px;
+    --shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+}
+
+/* ---------- Reset ---------- */
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    padding: 40px 20px;
+    background: var(--bg-color);
+    color: var(--text-color);
+    font-family:
+        "Segoe UI",
+        "Yu Gothic UI",
+        "Meiryo",
+        sans-serif;
+    font-size: 16px;
+    line-height: 1.85;
+}
+
+/* ---------- Main Document ---------- */
+/* Markdown変換後の本文を囲む要素があれば適用 */
+main,
+article,
+.markdown-body {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 40px 55px;
+    background: var(--content-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+}
+
+/* ---------- Headings ---------- */
+h1 {
+    margin: 0 0 35px;
+    padding: 0 0 20px;
+    font-size: 2.2rem;
+    line-height: 1.4;
+    color: var(--primary-dark);
+    border-bottom: 3px solid var(--primary-color);
+}
+
+h2 {
+    margin-top: 55px;
+    margin-bottom: 22px;
+    padding: 12px 16px;
+    font-size: 1.5rem;
+    color: #ffffff;
+    background: var(--primary-color);
+    border-radius: 6px;
+    line-height: 1.5;
+}
+
+h3 {
+    margin-top: 32px;
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    font-size: 1.2rem;
+    color: var(--primary-dark);
+    border-bottom: 1px solid var(--border-color);
+}
+
+h4 {
+    margin-top: 24px;
+    margin-bottom: 10px;
+    font-size: 1.05rem;
+    color: var(--primary-color);
+}
+
+/* ---------- Paragraphs ---------- */
+p {
+    margin: 0 0 18px;
+}
+
+/* ---------- Lists ---------- */
+ul,
+ol {
+    margin: 12px 0 24px;
+    padding-left: 30px;
+}
+
+li {
+    margin: 6px 0;
+}
+
+li::marker {
+    color: var(--primary-color);
+}
+
+/* Nested lists */
+li ul,
+li ol {
+    margin-top: 8px;
+    margin-bottom: 8px;
+}
+
+/* ---------- Tables ---------- */
+table {
+    width: 100%;
+    margin: 24px 0;
+    border-collapse: collapse;
+    border: 1px solid var(--border-color);
+    font-size: 0.95rem;
+}
+
+thead {
+    background: var(--table-header-bg);
+}
+
+th {
+    padding: 13px 16px;
+    text-align: left;
+    color: var(--primary-dark);
+    font-weight: 700;
+    border-bottom: 2px solid var(--primary-color);
+}
+
+td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-color);
+    vertical-align: top;
+}
+
+tbody tr:nth-child(even) {
+    background: #f8faf9;
+}
+
+tbody tr:hover {
+    background: var(--primary-light);
+    transition: background 0.2s ease;
+}
+
+/* ---------- Blockquotes ---------- */
+blockquote {
+    margin: 24px 0;
+    padding: 16px 22px;
+    border-left: 5px solid var(--primary-color);
+    background: var(--primary-light);
+    color: #40534c;
+    border-radius: 0 8px 8px 0;
+}
+
+blockquote p:last-child {
+    margin-bottom: 0;
+}
+
+/* ---------- Code ---------- */
+code {
+    padding: 3px 6px;
+    background: var(--code-bg);
+    border-radius: 4px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.9em;
+    color: #b33a54;
+}
+
+pre {
+    margin: 22px 0;
+    padding: 20px;
+    overflow-x: auto;
+    background: #202a32;
+    color: #e7edf1;
+    border-radius: 8px;
+    line-height: 1.65;
+}
+
+pre code {
+    padding: 0;
+    background: transparent;
+    color: inherit;
+    font-size: 0.9rem;
+}
+
+/* ---------- Horizontal Rule ---------- */
+hr {
+    margin: 40px 0;
+    border: none;
+    border-top: 1px solid var(--border-color);
+}
+
+/* ---------- Links ---------- */
+a {
+    color: var(--primary-color);
+    text-decoration: none;
+}
+
+a:hover {
+    color: var(--primary-dark);
+    text-decoration: underline;
+}
+
+/* ---------- Images ---------- */
+img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+}
+
+/* ---------- Strong / Emphasis ---------- */
+strong {
+    color: #1d3029;
+}
+
+em {
+    color: var(--text-muted);
+}
+
+/* ---------- Responsive ---------- */
+@media screen and (max-width: 768px) {
+    body {
+        padding: 15px 8px;
+        font-size: 15px;
+    }
+
+    main,
+    article,
+    .markdown-body {
+        padding: 25px 20px;
+        border-radius: 8px;
+    }
+
+    h1 {
+        font-size: 1.7rem;
+    }
+
+    h2 {
+        margin-top: 40px;
+        font-size: 1.25rem;
+        padding: 10px 13px;
+    }
+
+    h3 {
+        font-size: 1.1rem;
+    }
+
+    table {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+
+    pre {
+        padding: 15px;
+    }
+}
+
+/* ---------- Print / PDF ---------- */
+@media print {
+    body {
+        padding: 0;
+        background: white;
+        font-size: 11pt;
+    }
+
+    main,
+    article,
+    .markdown-body {
+        max-width: none;
+        margin: 0;
+        padding: 0;
+        border: none;
+        box-shadow: none;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+        break-after: avoid;
+    }
+
+    h2 {
+        color: #000;
+        background: none;
+        border-bottom: 2px solid #333;
+        padding-left: 0;
+    }
+
+    table,
+    pre,
+    blockquote {
+        break-inside: avoid;
+    }
+
+    a {
+        color: black;
+        text-decoration: none;
+    }
+}

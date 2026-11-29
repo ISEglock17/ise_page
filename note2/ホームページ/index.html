@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3D Billiards Game 仕様書</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <p class="eyebrow">GAME DESIGN DOCUMENT</p>
+      <h1>3D Billiards Game</h1>
+      <p class="header-subtitle">ゲームフロー・カメラ・操作仕様書</p>
+      <div class="meta-row">
+        <span class="meta-chip">Version 0.1</span>
+        <span class="meta-chip status">Draft</span>
+        <span class="meta-chip">Rule: 9 Ball</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-layout">
+    <aside class="sidebar">
+      <nav class="toc" aria-label="目次">
+        <p class="toc-title">CONTENTS</p>
+        <a href="#overview">1. ゲーム概要</a>
+        <a href="#flow">2. ゲームフロー</a>
+        <a href="#title">3. タイトル画面</a>
+        <a href="#setup">4. ゲーム設定画面</a>
+        <a href="#preparation">5. ゲーム開始処理</a>
+        <a href="#gameplay">6. ゲームプレイ</a>
+        <a href="#result">7. 勝敗判定・終了</a>
+        <a href="#camera">8. カメラ・視点仕様</a>
+        <a href="#shot-camera">9. ショット時のカメラ</a>
+        <a href="#shot-control">10. ショット操作仕様</a>
+        <a href="#stopped">11. ボール停止後の処理</a>
+        <a href="#ui">12. UI仕様</a>
+        <a href="#controls">13. 操作方法</a>
+        <a href="#power-modes">14. ショット操作モード設定</a>
+        <a href="#states">15. 画面・状態一覧</a>
+        <a href="#implementation">16. 実装上の補足</a>
+        <a href="#todo">17. 今後詳細化する項目</a>
+      </nav>
+    </aside>
+
+    <main class="content">
+      <section id="overview" class="doc-section">
+        <h2>1. ゲーム概要</h2>
+        <h3>1.1 ゲーム内容</h3>
+        <p>3D空間上に構築されたビリヤード台を使用し、プレイヤーがキューを操作して手球を打ち、規定のルールに従って的球をポケットに落とすゲーム。</p>
+        <p>初期バージョンでは9 Ballを採用し、最大2人のプレイヤーによる対戦を想定する。</p>
+        <p>プレイヤーはカメラ視点を切り替えながらショットの方向、打点、威力を調整し、ボールを打ち出す。</p>
+        <h3>1.2 ゲームモード</h3>
+        <ul>
+          <li><strong>1 Player：</strong>人間1人とCPU1人で対戦する。</li>
+          <li><strong>2 Players：</strong>人間2人で対戦する。プレイヤーごとに人間・CPUの選択も可能。</li>
+        </ul>
+        <h3>1.3 初期対応ルール</h3>
+        <p>初期バージョンでは9 Ballのみを実装する。将来的に8 Ball、10 Ball、その他のルールを追加できる構成とする。</p>
+      </section>
+
+      <section id="flow" class="doc-section">
+        <h2>2. ゲームフロー</h2>
+        <h3>2.1 全体フロー</h3>
+        <ol>
+          <li>タイトル画面を表示する。</li>
+          <li>Startを選択する。</li>
+          <li>プレイヤー設定を行う。</li>
+          <li>ルールを選択する。</li>
+          <li>先攻決定方式を選択する。</li>
+          <li>必要に応じてバンキングを行う。</li>
+          <li>ゲーム開始・ボール配置を行う。</li>
+          <li>先攻プレイヤーがブレイクショットを行う。</li>
+          <li>ボールの運動が停止するまで待機する。</li>
+          <li>ショット結果・ルール判定を行う。</li>
+          <li>次のプレイヤーまたは同一プレイヤーのターンへ移行する。</li>
+          <li>勝敗が決定した場合、勝利演出を表示する。</li>
+          <li>リザルト画面を表示する。</li>
+          <li>再戦またはタイトル画面へ戻る。</li>
+        </ol>
+        <h3>2.2 フローチャート</h3>
+        <div class="diagram-placeholder">
+          <p>タイトル → Start → プレイヤー設定 → ルール選択 → 先攻決定方式</p>
+          <p>先攻決定方式 → バンキングする場合：バンキング → 先攻決定</p>
+          <p>先攻決定方式 → 直接選択する場合：先攻を選択</p>
+          <p>両経路合流 → ゲーム開始準備 → ブレイクショット → ボール停止待ち → ショット結果判定</p>
+          <p>ゲーム終了？ ─ No → ターン決定 → ショット操作 → ショット実行 → ボール停止待ち</p>
+          <p>ゲーム終了？ ─ Yes → 勝利演出 → リザルト → 再戦？ ─ Yes → 先攻決定方式へ / No → タイトル</p>
+        </div>
+      </section>
+
+      <section id="title" class="doc-section">
+        <h2>3. タイトル画面</h2>
+        <h3>3.1 概要</h3>
+        <p>ゲーム起動時に表示されるメイン画面。</p>
+        <h3>3.2 UI</h3>
+        <ul class="feature-list">
+          <li>Game Title</li><li>Start</li><li>Exit</li>
+        </ul>
+        <h3>3.3 動作</h3>
+        <ul>
+          <li>Startを選択するとゲーム設定画面へ遷移する。</li>
+          <li>Exitを選択するとゲームを終了する。</li>
+        </ul>
+      </section>
+
+      <section id="setup" class="doc-section">
+        <h2>4. ゲーム設定画面</h2>
+        <p>ゲーム開始前にプレイヤー構成、ルール、先攻決定方式を設定する。</p>
+        <h3>4.1 プレイヤー設定</h3>
+        <p>プレイヤー1およびプレイヤー2について、操作方式を設定する。</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>設定項目</th><th>選択肢</th></tr></thead>
+            <tbody>
+              <tr><td>Player 1</td><td>Human / CPU</td></tr>
+              <tr><td>Player 2</td><td>Human / CPU</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h4>設定例</h4>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Player 1</th><th>Player 2</th><th>内容</th></tr></thead>
+            <tbody>
+              <tr><td>Human</td><td>CPU</td><td>1人プレイ</td></tr>
+              <tr><td>Human</td><td>Human</td><td>2人対戦</td></tr>
+              <tr><td>CPU</td><td>CPU</td><td>CPU同士の対戦</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>4.2 ルール選択</h3>
+        <p>初期バージョンで選択可能なルールは以下のみ。</p>
+        <ul><li>9 Ball</li></ul>
+        <p>将来的に他ルールを追加する。</p>
+        <h3>4.3 先攻決定方式</h3>
+        <p>ゲーム開始時の先攻プレイヤーを決定する方法を選択する。</p>
+        <div class="option-grid">
+          <article class="option-card"><h4>Player 1 First</h4><p>プレイヤー1が先攻となり、ブレイクショットを行う。</p></article>
+          <article class="option-card"><h4>Player 2 First</h4><p>プレイヤー2が先攻となり、ブレイクショットを行う。</p></article>
+          <article class="option-card"><h4>Banking</h4><p>両プレイヤーがバンキングを行い、その結果によって先攻を決定する。詳細な判定基準は別途定義する。</p></article>
+        </div>
+      </section>
+
+      <section id="preparation" class="doc-section">
+        <h2>5. ゲーム開始処理</h2>
+        <h3>5.1 ゲーム開始準備</h3>
+        <p>設定完了後、ゲームプレイに必要な初期化を行う。</p>
+        <h4>処理内容</h4>
+        <ul>
+          <li>ビリヤード台の初期化</li><li>ボールの生成</li><li>ボールの初期配置</li><li>手球の配置</li><li>プレイヤー情報の初期化</li><li>ルール情報の設定</li><li>先攻プレイヤーの設定</li><li>カメラの初期化</li><li>UIの初期化</li><li>ゲーム状態の初期化</li>
+        </ul>
+        <h3>5.2 ブレイクショット</h3>
+        <p>ゲーム開始後、先攻プレイヤーがブレイクショットを行う。</p>
+        <p>ブレイクショットでは通常のショットと同様に、視点選択、ショット方向、打点、パワーを設定し、ショットを実行する。</p>
+        <p>実行後はボールが停止するまで待機する。</p>
+      </section>
+
+      <section id="gameplay" class="doc-section">
+        <h2>6. ゲームプレイ</h2>
+        <h3>6.1 基本的なターン進行</h3>
+        <p>ゲームはプレイヤー1とプレイヤー2が交互にショットを行う形式を基本とする。ただし、9 Ballのルールに従い、ショット結果によって同一プレイヤーが続けてプレイする場合がある。</p>
+        <h3>6.2 ターン処理</h3>
+        <ol>
+          <li>現在のプレイヤーを決定する。</li><li>操作可能な状態にする。</li><li>カメラ視点を選択・調整する。</li><li>ショット方向を決定する。</li><li>打点を決定する。</li><li>ショットパワーを決定する。</li><li>ショットを実行する。</li><li>ボールの運動をシミュレーションする。</li><li>ボールが停止するまで待機する。</li><li>ショット結果を判定する。</li><li>ファウル・勝敗・ターン継続を判定する。</li><li>次のプレイヤーまたは同一プレイヤーへ移行する。</li>
+        </ol>
+        <h3>6.3 ショット操作フロー</h3>
+        <div class="flow-steps">
+          <span>ターン開始</span><b>→</b><span>視点選択・調整</span><b>→</b><span>方向調整</span><b>→</b><span>打点設定</span><b>→</b><span>パワー設定</span><b>→</b><span>ショット</span><b>→</b><span>ボール運動</span><b>→</b><span>停止待ち</span><b>→</b><span>判定</span>
+        </div>
+        <h3>6.4 ターン継続・交代</h3>
+        <p>ショット結果に応じて、現在のプレイヤーが続けてショットを行うか、相手プレイヤーへターンを移行するかを決定する。具体的な判定条件は9 Ballルール仕様に従う。</p>
+      </section>
+
+      <section id="result" class="doc-section">
+        <h2>7. 勝敗判定・ゲーム終了</h2>
+        <h3>7.1 勝敗判定</h3>
+        <p>9 Ballの規定に従い、合法的に9番ボールをポケットしたプレイヤーを勝者とする。ファウル等による特殊な勝敗条件については、9 Ballのルール仕様に基づいて別途定義する。</p>
+        <h3>7.2 勝利演出</h3>
+        <p>勝敗決定後、ゲームプレイを終了し勝利演出を表示する。</p>
+        <ul><li>Winner表示</li><li>YOU WIN / YOU LOSE 等のメッセージ</li><li>勝利・敗北演出</li></ul>
+        <p>表示内容は勝者およびプレイヤーの操作方式に応じて変更する。</p>
+        <h3>7.3 リザルト画面</h3>
+        <p>ゲーム終了後にリザルト画面を表示する。</p>
+        <ul><li>Winner</li><li>Result</li><li>Rematch</li><li>Title</li></ul>
+        <p>Rematchを選択すると再戦準備へ進む。Titleを選択するとタイトル画面へ戻る。再戦時はゲーム設定を引き継ぐことを基本とする。</p>
+      </section>
+
+      <section id="camera" class="doc-section">
+        <h2>8. カメラ・視点仕様</h2>
+        <p>プレイヤーが状況に応じてカメラ視点を切り替えられるようにする。視点モードは4種類。</p>
+        <div class="camera-grid">
+          <article class="camera-card"><div class="camera-number">CAM 01</div><h3>Top View</h3><p>台の上空から俯瞰する。台全体とボールの位置関係を把握しやすい。</p><h4>用途</h4><ul><li>ショット方向の調整</li><li>ボール配置の確認</li><li>ゲーム状況の把握</li><li>ショット後の動き確認</li></ul></article>
+          <article class="camera-card"><div class="camera-number">CAM 02</div><h3>Aiming View</h3><p>手球または対象球の後方から台を見下ろす。主に照準を行う際に使用。</p><h4>用途</h4><ul><li>ショット方向の調整</li><li>対象球の狙い</li><li>ショット前の状況確認</li></ul></article>
+          <article class="camera-card"><div class="camera-number">CAM 03</div><h3>Orbit View</h3><p>台を中心にカメラが周囲を移動し、台の方向を向き続ける。</p><h4>用途</h4><ul><li>台全体の状況確認</li><li>ボール配置の確認</li><li>観戦</li><li>ショット後の動き確認</li></ul></article>
+          <article class="camera-card"><div class="camera-number">CAM 04</div><h3>Free View</h3><p>カメラ自身を自由に移動・回転する。台を中心にする必要はない。</p><h4>用途</h4><ul><li>自由なゲーム観戦</li><li>状況確認</li><li>任意の角度からの視点</li><li>デバッグ・動作確認</li></ul></article>
+        </div>
+      </section>
+
+      <section id="shot-camera" class="doc-section">
+        <h2>9. ショット時のカメラ仕様</h2>
+        <h3>9.1 ショット方向の決定</h3>
+        <p>ショット方向を決定する際は、基本的にTop ViewまたはAiming Viewを使用する。これらの視点から手球を打ち出す方向を調整する。</p>
+        <h3>9.2 ショット後のカメラ</h3>
+        <p>ショット実行後、ボールの運動を確認するための視点を選択できる。</p>
+        <div class="table-wrap"><table><thead><tr><th>視点</th><th>挙動</th></tr></thead><tbody><tr><td>Top View</td><td>台全体を俯瞰し、ボールの動きを確認する。</td></tr><tr><td>Shot View</td><td>ショット実行直前のカメラ視点を維持し、動きを確認する。</td></tr><tr><td>Orbit View</td><td>台の周囲をカメラが移動しながら、ボールの動きを確認する。</td></tr></tbody></table></div>
+        <h3>9.3 視点切り替え</h3>
+        <p>ゲーム中、プレイヤーはカメラ視点を切り替えることができる。視点切り替え時は必要に応じてカメラを滑らかに移動させ、急激な視点変化を抑制する。</p>
+      </section>
+
+      <section id="shot-control" class="doc-section">
+        <h2>10. ショット操作仕様</h2>
+        <h3>10.1 概要</h3>
+        <p>ショット操作は以下の段階に分けて行う。</p>
+        <ol><li>ショット方向の調整</li><li>打点の調整</li><li>ショットパワーの決定</li><li>ショットの実行</li></ol>
+        <h3>10.2 ショット方向の調整</h3>
+        <p>プレイヤーはTop ViewまたはAiming Viewを使用し、手球の打ち出し方向を決定する。</p>
+        <p>マウスまたはアナログスティックで方向を調整する。ショット方向の調整中はキューおよび照準表示を方向に合わせて更新する。</p>
+        <h3>10.3 打点調整</h3>
+        <p>ショット方向を決定後、画面右下に打点調整UIを表示する。手球を正面から見た図を表示し、プレイヤーが打点を選択できるようにする。</p>
+        <h4>設定可能な打点</h4>
+        <ul><li>中央</li><li>上</li><li>下</li><li>左</li><li>右</li><li>上下左右の各斜め方向</li></ul>
+        <p>必要に応じて、打点をより細かく調整可能とする。</p>
+        <h4>動作</h4>
+        <ul><li>UI上で打点を選択する。</li><li>選択された打点をショットに反映する。</li><li>打点決定後、パワー設定へ移行する。</li></ul>
+        <h3>10.4 パワー設定</h3>
+        <p>打点決定後、ショットパワーを設定する。パワー操作方式は事前にゲーム設定で選択した方式に従う。</p>
+        <div class="mode-grid">
+          <article class="mode-card"><h4>Mode A：ゲージ方式</h4><p>ショットキーを2回押すことでゲージを停止させ、パワーを決定する。</p><ol><li>パワーゲージを表示する。</li><li>ショットキーを1回押す。</li><li>ゲージが自動的に移動する。</li><li>再度ショットキーを押す。</li><li>押したタイミングに応じてパワーを決定する。</li><li>決定したパワーでショットを実行する。</li></ol></article>
+          <article class="mode-card"><h4>Mode B：アナログスティック方式</h4><p>スティックの引き動作および戻し動作を計測し、ショットパワーを決定する。</p><ol><li>スティックを下方向へ引く。</li><li>引いた量を計測する。</li><li>スティックを上方向へ戻す。</li><li>戻す速度を計測する。</li><li>引き量および戻し速度に応じてパワーを決定する。</li><li>決定したパワーでショットを実行する。</li></ol></article>
+        </div>
+        <h3>10.5 ショット実行</h3>
+        <ol><li>キューの打撃アニメーションを実行する。</li><li>設定された打点・方向・パワーを手球へ反映する。</li><li>ボールの物理シミュレーションを開始する。</li><li>プレイヤーによるショット操作を無効化する。</li><li>ボール停止待ち状態へ移行する。</li></ol>
+      </section>
+
+      <section id="stopped" class="doc-section">
+        <h2>11. ボール停止後の処理</h2>
+        <h3>11.1 停止判定</h3>
+        <p>ボールの運動が停止したと判断された場合、ショット処理を終了する。</p>
+        <h3>11.2 判定処理</h3>
+        <ul><li>ポケットイン判定</li><li>ファウル判定</li><li>勝敗判定</li><li>ターン継続判定</li><li>プレイヤー交代判定</li></ul>
+        <h3>11.3 次のターン</h3>
+        <p>判定結果に基づき、次のプレイヤーまたは現在のプレイヤーに操作権を与える。次のターン開始時には、プレイヤーが再び視点およびショット操作を行える状態にする。</p>
+      </section>
+
+      <section id="ui" class="doc-section">
+        <h2>12. UI仕様</h2>
+        <h3>12.1 タイトル画面UI</h3><ul><li>Game Title</li><li>Start</li><li>Exit</li></ul>
+        <h3>12.2 ゲーム設定UI</h3><ul><li>Player 1操作方式（Human / CPU）</li><li>Player 2操作方式（Human / CPU）</li><li>Rule Selection</li><li>First Player Selection</li><li>Start Game</li><li>Back</li></ul>
+        <h3>12.3 ゲーム中UI</h3><ul><li>現在のプレイヤー</li><li>プレイヤー情報</li><li>ボールの残り状況</li><li>ルールに関する情報</li><li>カメラ視点切り替え情報</li><li>ショット方向の照準</li><li>打点調整UI</li><li>パワーゲージ</li><li>操作ガイド</li></ul>
+        <h3>12.4 打点調整UI</h3><p>画面右下に表示する。手球を正面から見た図を表示し、ショットの打点を視覚的に選択できるようにする。</p>
+        <h3>12.5 パワーゲージUI</h3><p>ゲージ方式選択時に表示する。現在のパワーおよびゲージ位置を確認できるようにする。</p>
+        <h3>12.6 リザルト画面UI</h3><ul><li>勝敗結果</li><li>Winner</li><li>Rematch</li><li>Title</li></ul>
+      </section>
+
+      <section id="controls" class="doc-section">
+        <h2>13. 操作方法</h2>
+        <p>以下は仮仕様。ゲーム実装時に変更可能とする。</p>
+        <div class="table-wrap"><table><thead><tr><th>操作</th><th>キーボード / マウス</th><th>コントローラー</th><th>内容</th></tr></thead><tbody>
+          <tr><td>ショット方向調整</td><td>マウス移動 / A・D</td><td>左スティック左右</td><td>ショット方向を調整</td></tr>
+          <tr><td>打点調整</td><td>マウス</td><td>右スティック</td><td>手球の打点を調整</td></tr>
+          <tr><td>パワー決定</td><td>Space</td><td>A / 決定ボタン</td><td>パワー決定・ショット操作</td></tr>
+          <tr><td>視点切り替え</td><td>V</td><td>Y / 視点ボタン</td><td>カメラモード切り替え</td></tr>
+          <tr><td>カメラ回転</td><td>マウス / 矢印</td><td>右スティック</td><td>カメラ方向調整</td></tr>
+          <tr><td>カメラ移動</td><td>WASD</td><td>左スティック</td><td>Free Viewで移動</td></tr>
+          <tr><td>カメラ上昇・下降</td><td>Q / E</td><td>LB / RB</td><td>Free Viewで高度調整</td></tr>
+          <tr><td>決定</td><td>Enter</td><td>A</td><td>UI選択</td></tr>
+          <tr><td>戻る</td><td>Esc</td><td>B</td><td>前画面へ戻る</td></tr>
+          <tr><td>メニュー</td><td>Esc</td><td>Menu</td><td>ポーズ・メニュー表示</td></tr>
+        </tbody></table></div>
+      </section>
+
+      <section id="power-modes" class="doc-section">
+        <h2>14. ショット操作モード設定</h2>
+        <h3>14.1 設定項目</h3><ul><li>Power Gauge Mode</li><li>Analog Stick Mode</li></ul>
+        <h3>14.2 Power Gauge Mode</h3><p>ボタンを2回押すことでゲージを停止させ、パワーを決定する。</p>
+        <h3>14.3 Analog Stick Mode</h3><p>アナログスティックの引き量および戻し速度によってパワーを決定する。</p>
+        <h3>14.4 設定の適用</h3><p>設定した操作方式はゲーム中の全ショットに適用する。</p>
+      </section>
+
+      <section id="states" class="doc-section">
+        <h2>15. 画面・状態一覧</h2>
+        <div class="table-wrap"><table><thead><tr><th>State / Screen</th><th>内容</th></tr></thead><tbody>
+          <tr><td>Title</td><td>タイトル画面</td></tr><tr><td>Game Setup</td><td>プレイヤー・ルール・先攻設定</td></tr><tr><td>Banking</td><td>バンキングによる先攻決定</td></tr><tr><td>Game Preparation</td><td>ゲーム初期化</td></tr><tr><td>Break Shot</td><td>ブレイクショット</td></tr><tr><td>Player Turn</td><td>通常ショット操作</td></tr><tr><td>Ball Simulation</td><td>ボール運動中</td></tr><tr><td>Shot Result</td><td>ショット結果判定</td></tr><tr><td>Turn Change</td><td>プレイヤー交代</td></tr><tr><td>Victory</td><td>勝利演出</td></tr><tr><td>Result</td><td>リザルト画面</td></tr><tr><td>Rematch Setup</td><td>再戦準備</td></tr>
+        </tbody></table></div>
+      </section>
+
+      <section id="implementation" class="doc-section">
+        <h2>16. 実装上の補足</h2>
+        <ul><li>カメラモードはそれぞれ独立した制御方式とする。</li><li>ショット操作中とボール運動中でプレイヤー入力を切り替える。</li><li>ショット中はボールが停止するまで次のショットを受け付けない。</li><li>打点UIとパワーUIはショット操作段階に応じて表示を切り替える。</li><li>CPU操作の場合も人間と同様のゲーム進行を行う。</li><li>プレイヤー設定、ルール設定、先攻設定をゲーム開始前に確定させる。</li><li>再戦時には前回の設定を引き継ぐことを基本とする。</li><li>各視点のカメラ位置・角度・移動速度等は別途調整可能とする。</li></ul>
+      </section>
+
+      <section id="todo" class="doc-section">
+        <h2>17. 今後詳細化する項目</h2>
+        <ul class="todo-list"><li>9 Ballの詳細なルール判定</li><li>バンキングの判定基準</li><li>CPUの思考・ショット選択</li><li>カメラ操作の具体的なキー割り当て</li><li>各カメラモードの移動範囲・制限</li><li>打点UIの詳細デザイン</li><li>パワーゲージの速度・判定方式</li><li>アナログスティック方式の算出式</li><li>UI遷移時のアニメーション</li><li>ボール追従・カメラ演出</li><li>ポーズ画面・設定画面</li><li>物理演算・衝突判定の詳細仕様</li><li>サウンド・演出仕様</li></ul>
+      </section>
+
+      <footer class="doc-footer">
+        <p>3D Billiards Game Specification · Version 0.1</p>
+        <p>このドキュメントは開発用の仕様ドラフトです。未確定項目は実装前に確定してください。</p>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

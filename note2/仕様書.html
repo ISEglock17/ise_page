@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>仕様書.md</title>
+<meta http-equiv="Content-type" content="text/html;charset=UTF-8">
+
+<style>
+/* https://github.com/microsoft/vscode/blob/master/extensions/markdown-language-features/media/markdown.css */
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+body {
+	font-family: var(--vscode-markdown-font-family, -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif);
+	font-size: var(--vscode-markdown-font-size, 14px);
+	padding: 0 26px;
+	line-height: var(--vscode-markdown-line-height, 22px);
+	word-wrap: break-word;
+}
+
+#code-csp-warning {
+	position: fixed;
+	top: 0;
+	right: 0;
+	color: white;
+	margin: 16px;
+	text-align: center;
+	font-size: 12px;
+	font-family: sans-serif;
+	background-color:#444444;
+	cursor: pointer;
+	padding: 6px;
+	box-shadow: 1px 1px 1px rgba(0,0,0,.25);
+}
+
+#code-csp-warning:hover {
+	text-decoration: none;
+	background-color:#007acc;
+	box-shadow: 2px 2px 2px rgba(0,0,0,.25);
+}
+
+body.scrollBeyondLastLine {
+	margin-bottom: calc(100vh - 22px);
+}
+
+body.showEditorSelection .code-line {
+	position: relative;
+}
+
+body.showEditorSelection .code-active-line:before,
+body.showEditorSelection .code-line:hover:before {
+	content: "";
+	display: block;
+	position: absolute;
+	top: 0;
+	left: -12px;
+	height: 100%;
+}
+
+body.showEditorSelection li.code-active-line:before,
+body.showEditorSelection li.code-line:hover:before {
+	left: -30px;
+}
+
+.vscode-light.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.15);
+}
+
+.vscode-light.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.40);
+}
+
+.vscode-light.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+.vscode-dark.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.4);
+}
+
+.vscode-dark.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.60);
+}
+
+.vscode-dark.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+.vscode-high-contrast.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 160, 0, 0.7);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 160, 0, 1);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+img {
+	max-width: 100%;
+	max-height: 100%;
+}
+
+a {
+	text-decoration: none;
+}
+
+a:hover {
+	text-decoration: underline;
+}
+
+a:focus,
+input:focus,
+select:focus,
+textarea:focus {
+	outline: 1px solid -webkit-focus-ring-color;
+	outline-offset: -1px;
+}
+
+hr {
+	border: 0;
+	height: 2px;
+	border-bottom: 2px solid;
+}
+
+h1 {
+	padding-bottom: 0.3em;
+	line-height: 1.2;
+	border-bottom-width: 1px;
+	border-bottom-style: solid;
+}
+
+h1, h2, h3 {
+	font-weight: normal;
+}
+
+table {
+	border-collapse: collapse;
+}
+
+table > thead > tr > th {
+	text-align: left;
+	border-bottom: 1px solid;
+}
+
+table > thead > tr > th,
+table > thead > tr > td,
+table > tbody > tr > th,
+table > tbody > tr > td {
+	padding: 5px 10px;
+}
+
+table > tbody > tr + tr > td {
+	border-top: 1px solid;
+}
+
+blockquote {
+	margin: 0 7px 0 5px;
+	padding: 0 16px 0 10px;
+	border-left-width: 5px;
+	border-left-style: solid;
+}
+
+code {
+	font-family: Menlo, Monaco, Consolas, "Droid Sans Mono", "Courier New", monospace, "Droid Sans Fallback";
+	font-size: 1em;
+	line-height: 1.357em;
+}
+
+body.wordWrap pre {
+	white-space: pre-wrap;
+}
+
+pre:not(.hljs),
+pre.hljs code > div {
+	padding: 16px;
+	border-radius: 3px;
+	overflow: auto;
+}
+
+pre code {
+	color: var(--vscode-editor-foreground);
+	tab-size: 4;
+}
+
+/** Theming */
+
+.vscode-light pre {
+	background-color: rgba(220, 220, 220, 0.4);
+}
+
+.vscode-dark pre {
+	background-color: rgba(10, 10, 10, 0.4);
+}
+
+.vscode-high-contrast pre {
+	background-color: rgb(0, 0, 0);
+}
+
+.vscode-high-contrast h1 {
+	border-color: rgb(0, 0, 0);
+}
+
+.vscode-light table > thead > tr > th {
+	border-color: rgba(0, 0, 0, 0.69);
+}
+
+.vscode-dark table > thead > tr > th {
+	border-color: rgba(255, 255, 255, 0.69);
+}
+
+.vscode-light h1,
+.vscode-light hr,
+.vscode-light table > tbody > tr + tr > td {
+	border-color: rgba(0, 0, 0, 0.18);
+}
+
+.vscode-dark h1,
+.vscode-dark hr,
+.vscode-dark table > tbody > tr + tr > td {
+	border-color: rgba(255, 255, 255, 0.18);
+}
+
+</style>
+
+<style>
+pre code.hljs {
+  display: block;
+  overflow-x: auto;
+  padding: 1em
+}
+code.hljs {
+  padding: 3px 5px
+}
+/*!
+  Theme: GitHub Dark
+  Description: Dark theme as seen on github.com
+  Author: github.com
+  Maintainer: @Hirse
+  Updated: 2021-05-15
+
+  Outdated base version: https://github.com/primer/github-syntax-dark
+  Current colors taken from GitHub's CSS
+*/
+.hljs {
+  color: #c9d1d9;
+  background: #0d1117
+}
+.hljs-doctag,
+.hljs-keyword,
+.hljs-meta .hljs-keyword,
+.hljs-template-tag,
+.hljs-template-variable,
+.hljs-type,
+.hljs-variable.language_ {
+  /* prettylights-syntax-keyword */
+  color: #ff7b72
+}
+.hljs-title,
+.hljs-title.class_,
+.hljs-title.class_.inherited__,
+.hljs-title.function_ {
+  /* prettylights-syntax-entity */
+  color: #d2a8ff
+}
+.hljs-attr,
+.hljs-attribute,
+.hljs-literal,
+.hljs-meta,
+.hljs-number,
+.hljs-operator,
+.hljs-variable,
+.hljs-selector-attr,
+.hljs-selector-class,
+.hljs-selector-id {
+  /* prettylights-syntax-constant */
+  color: #79c0ff
+}
+.hljs-regexp,
+.hljs-string,
+.hljs-meta .hljs-string {
+  /* prettylights-syntax-string */
+  color: #a5d6ff
+}
+.hljs-built_in,
+.hljs-symbol {
+  /* prettylights-syntax-variable */
+  color: #ffa657
+}
+.hljs-comment,
+.hljs-code,
+.hljs-formula {
+  /* prettylights-syntax-comment */
+  color: #8b949e
+}
+.hljs-name,
+.hljs-quote,
+.hljs-selector-tag,
+.hljs-selector-pseudo {
+  /* prettylights-syntax-entity-tag */
+  color: #7ee787
+}
+.hljs-subst {
+  /* prettylights-syntax-storage-modifier-import */
+  color: #c9d1d9
+}
+.hljs-section {
+  /* prettylights-syntax-markup-heading */
+  color: #1f6feb;
+  font-weight: bold
+}
+.hljs-bullet {
+  /* prettylights-syntax-markup-list */
+  color: #f2cc60
+}
+.hljs-emphasis {
+  /* prettylights-syntax-markup-italic */
+  color: #c9d1d9;
+  font-style: italic
+}
+.hljs-strong {
+  /* prettylights-syntax-markup-bold */
+  color: #c9d1d9;
+  font-weight: bold
+}
+.hljs-addition {
+  /* prettylights-syntax-markup-inserted */
+  color: #aff5b4;
+  background-color: #033a16
+}
+.hljs-deletion {
+  /* prettylights-syntax-markup-deleted */
+  color: #ffdcd7;
+  background-color: #67060c
+}
+.hljs-char.escape_,
+.hljs-link,
+.hljs-params,
+.hljs-property,
+.hljs-punctuation,
+.hljs-tag {
+  /* purposely ignored */
+  
+}
+</style>
+
+<style>
+/*
+ * Markdown PDF CSS
+ */
+
+ body {
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif, "Meiryo";
+	padding: 0 12px;
+}
+
+pre {
+	background-color: #f8f8f8;
+	border: 1px solid #cccccc;
+	border-radius: 3px;
+	overflow-x: auto;
+	white-space: pre-wrap;
+	overflow-wrap: break-word;
+}
+
+pre:not(.hljs) {
+	padding: 23px;
+	line-height: 19px;
+}
+
+blockquote {
+	background: rgba(127, 127, 127, 0.1);
+	border-color: rgba(0, 122, 204, 0.5);
+}
+
+.emoji {
+	height: 1.4em;
+}
+
+code {
+	font-size: 14px;
+	line-height: 19px;
+}
+
+/* for inline code */
+:not(pre):not(.hljs) > code {
+	color: #C9AE75; /* Change the old color so it seems less like an error */
+	font-size: inherit;
+}
+
+/* Page Break : use <div class="page"/> or <div class="page"></div> to insert page break
+-------------------------------------------------------- */
+.page {
+	page-break-after: always;
+}
+
+</style>
+<link rel="stylesheet" href="file://c:\Users\ISE\Desktop\ビリヤード\style.css" type="text/css">
+<script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+</head>
+<body>
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: document.body.classList.contains('vscode-dark') || document.body.classList.contains('vscode-high-contrast')
+          ? 'dark'
+          : 'default'
+    });
+  </script>
+<h1 id="3d-billiards-game-仕様書">3D Billiards Game 仕様書</h1>
+<ul>
+<li>Version: 0.1</li>
+<li>Status: Draft</li>
+<li>対象ルール: 9 Ball</li>
+<li>目的: ゲームフロー・カメラ・操作・UIの実装指針</li>
+</ul>
+<hr>
+<h1 id="1-ゲーム概要">1. ゲーム概要</h1>
+<h2 id="11-ゲーム内容">1.1 ゲーム内容</h2>
+<p>3D空間上に構築されたビリヤード台を使用し、プレイヤーがキューを操作して手球を打ち、規定のルールに従って的球をポケットに落とすゲーム。</p>
+<p>初期バージョンでは9 Ballを採用し、最大2人のプレイヤーによる対戦を想定する。</p>
+<p>プレイヤーはカメラ視点を切り替えながらショットの方向、打点、威力を調整し、ボールを打ち出す。</p>
+<h2 id="12-ゲームモード">1.2 ゲームモード</h2>
+<ul>
+<li>1 Player
+<ul>
+<li>人間1人とCPU1人で対戦する。</li>
+</ul>
+</li>
+<li>2 Players
+<ul>
+<li>2人の人間で対戦する。</li>
+<li>または、各プレイヤーを人間・CPUから選択する。</li>
+</ul>
+</li>
+</ul>
+<p>プレイヤー1・プレイヤー2それぞれについて、人間操作またはCPU操作を選択可能とする。</p>
+<h2 id="13-初期対応ルール">1.3 初期対応ルール</h2>
+<p>初期バージョンでは9 Ballのみを実装する。</p>
+<p>将来的には8 Ballなどその他のルールを追加できる構成とする。</p>
+<hr>
+<h1 id="2-ゲームフロー">2. ゲームフロー</h1>
+<h2 id="21-全体フロー">2.1 全体フロー</h2>
+<ol>
+<li>タイトル画面を表示する。</li>
+<li>Startを選択する。</li>
+<li>プレイヤー設定を行う。</li>
+<li>ルールを選択する。</li>
+<li>先攻決定方式を選択する。</li>
+<li>必要に応じてバンキングを行う。</li>
+<li>ゲーム開始・ボール配置を行う。</li>
+<li>先攻プレイヤーがブレイクショットを行う。</li>
+<li>ボールの運動が停止するまで待機する。</li>
+<li>ショット結果・ルール判定を行う。</li>
+<li>次のプレイヤーまたは同一プレイヤーのターンへ移行する。</li>
+<li>勝敗が決定した場合、勝利演出を表示する。</li>
+<li>リザルト画面を表示する。</li>
+<li>再戦またはタイトル画面へ戻る。</li>
+</ol>
+<h2 id="22-フローチャート">2.2 フローチャート</h2>
+<pre><code class="language-mermaid"><div class="mermaid">flowchart TD
+    A[タイトル画面] --> B[Start]
+    B --> C[プレイヤー設定]
+    C --> D[ルール選択]
+    D --> E[先攻決定方式選択]
+    E --> F{バンキングを行う?}
+    F -->|Yes| G[バンキング]
+    G --> H[先攻決定]
+    F -->|No| I[先攻を選択]
+    H --> J[ゲーム開始準備]
+    I --> J
+    J --> K[ブレイクショット]
+    K --> L[ボール停止待ち]
+    L --> M[ショット結果判定]
+    M --> N{ゲーム終了?}
+    N -->|No| O[次のターン決定]
+    O --> P[ショット操作]
+    P --> Q[ショット実行]
+    Q --> L
+    N -->|Yes| R[勝利演出]
+    R --> S[リザルト画面]
+    S --> T{再戦する?}
+    T -->|Yes| E
+    T -->|No| A
+</div></code></pre>
+<hr>
+<h1 id="3-タイトル画面">3. タイトル画面</h1>
+<h2 id="31-概要">3.1 概要</h2>
+<p>ゲーム起動時に表示されるメイン画面。</p>
+<h2 id="32-ui">3.2 UI</h2>
+<ul>
+<li>Game Title</li>
+<li>Start</li>
+<li>Exit</li>
+</ul>
+<h2 id="33-動作">3.3 動作</h2>
+<ul>
+<li>Startを選択するとゲーム設定画面へ遷移する。</li>
+<li>Exitを選択するとゲームを終了する。</li>
+</ul>
+<hr>
+<h1 id="4-ゲーム設定画面">4. ゲーム設定画面</h1>
+<p>ゲーム開始前にプレイヤー構成、ルール、先攻決定方式を設定する。</p>
+<h2 id="41-プレイヤー設定">4.1 プレイヤー設定</h2>
+<p>プレイヤー1およびプレイヤー2について、操作方式を設定する。</p>
+<h3 id="player-1">Player 1</h3>
+<ul>
+<li>Human</li>
+<li>CPU</li>
+</ul>
+<h3 id="player-2">Player 2</h3>
+<ul>
+<li>Human</li>
+<li>CPU</li>
+</ul>
+<h3 id="設定例">設定例</h3>
+<table>
+<thead>
+<tr>
+<th>Player 1</th>
+<th>Player 2</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Human</td>
+<td>CPU</td>
+<td>1人プレイ</td>
+</tr>
+<tr>
+<td>Human</td>
+<td>Human</td>
+<td>2人対戦</td>
+</tr>
+<tr>
+<td>CPU</td>
+<td>CPU</td>
+<td>CPU同士の対戦</td>
+</tr>
+</tbody>
+</table>
+<h2 id="42-ルール選択">4.2 ルール選択</h2>
+<p>選択可能なルールを表示する。</p>
+<p>初期バージョンでは以下のみ選択可能。</p>
+<ul>
+<li>9 Ball</li>
+</ul>
+<p>将来的に他ルールを追加する。</p>
+<h2 id="43-先攻決定方式">4.3 先攻決定方式</h2>
+<p>ゲーム開始時の先攻プレイヤーを決定する方法を選択する。</p>
+<h3 id="選択肢">選択肢</h3>
+<ul>
+<li>Player 1 First</li>
+<li>Player 2 First</li>
+<li>Banking</li>
+</ul>
+<h3 id="player-1-first">Player 1 First</h3>
+<p>プレイヤー1が先攻となり、ブレイクショットを行う。</p>
+<h3 id="player-2-first">Player 2 First</h3>
+<p>プレイヤー2が先攻となり、ブレイクショットを行う。</p>
+<h3 id="banking">Banking</h3>
+<p>両プレイヤーがバンキングを行い、その結果によって先攻を決定する。</p>
+<p>バンキングの詳細な判定基準は別途定義する。</p>
+<hr>
+<h1 id="5-ゲーム開始処理">5. ゲーム開始処理</h1>
+<h2 id="51-ゲーム開始準備">5.1 ゲーム開始準備</h2>
+<p>設定完了後、ゲームプレイに必要な初期化を行う。</p>
+<h3 id="処理内容">処理内容</h3>
+<ul>
+<li>ビリヤード台の初期化</li>
+<li>ボールの生成</li>
+<li>ボールの初期配置</li>
+<li>手球の配置</li>
+<li>プレイヤー情報の初期化</li>
+<li>ルール情報の設定</li>
+<li>先攻プレイヤーの設定</li>
+<li>カメラの初期化</li>
+<li>UIの初期化</li>
+<li>ゲーム状態の初期化</li>
+</ul>
+<h2 id="52-ブレイクショット">5.2 ブレイクショット</h2>
+<p>ゲーム開始後、先攻プレイヤーがブレイクショットを行う。</p>
+<p>ブレイクショットでは、通常のショットと同様に以下の操作を行う。</p>
+<ol>
+<li>カメラ視点を選択する。</li>
+<li>ショット方向を決定する。</li>
+<li>打点を決定する。</li>
+<li>ショットパワーを決定する。</li>
+<li>ショットを実行する。</li>
+</ol>
+<p>ブレイクショット実行後、ボールが停止するまで待機する。</p>
+<hr>
+<h1 id="6-ゲームプレイ">6. ゲームプレイ</h1>
+<h2 id="61-基本的なターン進行">6.1 基本的なターン進行</h2>
+<p>ゲームはプレイヤー1とプレイヤー2が交互にショットを行う形式を基本とする。</p>
+<p>ただし、9 Ballのルールに従い、ショット結果によって同一プレイヤーが続けてプレイする場合がある。</p>
+<h3 id="ターン処理">ターン処理</h3>
+<ol>
+<li>現在のプレイヤーを決定する。</li>
+<li>操作可能な状態にする。</li>
+<li>カメラ視点を選択・調整する。</li>
+<li>ショット方向を決定する。</li>
+<li>打点を決定する。</li>
+<li>ショットパワーを決定する。</li>
+<li>ショットを実行する。</li>
+<li>ボールの運動をシミュレーションする。</li>
+<li>ボールが停止するまで待機する。</li>
+<li>ショット結果を判定する。</li>
+<li>ファウル・勝敗・ターン継続を判定する。</li>
+<li>次のプレイヤーまたは同一プレイヤーへ移行する。</li>
+</ol>
+<h2 id="62-ショット操作フロー">6.2 ショット操作フロー</h2>
+<pre><code class="language-mermaid"><div class="mermaid">flowchart TD
+    A[プレイヤーのターン開始] --> B[視点選択・調整]
+    B --> C[ショット方向調整]
+    C --> D[打点設定UI]
+    D --> E[打点決定]
+    E --> F[パワー設定]
+    F --> G[パワー決定]
+    G --> H[ショット実行]
+    H --> I[ボール運動]
+    I --> J[ボール停止待ち]
+    J --> K[ルール判定]
+    K --> L{勝敗決定?}
+    L -->|Yes| M[ゲーム終了]
+    L -->|No| N{ターン継続?}
+    N -->|Yes| A
+    N -->|No| O[プレイヤー交代]
+    O --> A
+</div></code></pre>
+<h2 id="63-ターン継続交代">6.3 ターン継続・交代</h2>
+<p>ショット結果に応じて、現在のプレイヤーが続けてショットを行うか、相手プレイヤーへターンを移行するかを決定する。</p>
+<p>具体的な判定条件は9 Ballルール仕様に従う。</p>
+<hr>
+<h1 id="7-勝敗判定ゲーム終了">7. 勝敗判定・ゲーム終了</h1>
+<h2 id="71-勝敗判定">7.1 勝敗判定</h2>
+<p>9 Ballの規定に従い、合法的に9番ボールをポケットしたプレイヤーを勝者とする。</p>
+<p>ファウル等による特殊な勝敗条件については、9 Ballのルール仕様に基づいて別途定義する。</p>
+<h2 id="72-勝利演出">7.2 勝利演出</h2>
+<p>勝敗決定後、ゲームプレイを終了し勝利演出を表示する。</p>
+<h3 id="表示内容">表示内容</h3>
+<ul>
+<li>Winner表示</li>
+<li>YOU WIN / YOU LOSE 等のメッセージ</li>
+<li>勝利・敗北演出</li>
+</ul>
+<p>表示内容は勝者およびプレイヤーの操作方式に応じて変更する。</p>
+<h2 id="73-リザルト画面">7.3 リザルト画面</h2>
+<p>ゲーム終了後にリザルト画面を表示する。</p>
+<h3 id="ui">UI</h3>
+<ul>
+<li>Winner</li>
+<li>Result</li>
+<li>Rematch</li>
+<li>Title</li>
+</ul>
+<h3 id="動作">動作</h3>
+<ul>
+<li>Rematchを選択すると、再戦準備へ進む。</li>
+<li>Titleを選択するとタイトル画面へ戻る。</li>
+</ul>
+<p>再戦時はゲーム設定を引き継ぐことを基本とする。</p>
+<hr>
+<h1 id="8-カメラ視点仕様">8. カメラ・視点仕様</h1>
+<h2 id="81-概要">8.1 概要</h2>
+<p>本ゲームでは、プレイヤーが状況に応じてカメラ視点を切り替えられるようにする。</p>
+<p>視点モードは以下の4種類とする。</p>
+<ol>
+<li>Top View</li>
+<li>Aiming View</li>
+<li>Orbit View</li>
+<li>Free View</li>
+</ol>
+<hr>
+<h2 id="82-top-viewトップビュー">8.2 Top View（トップビュー）</h2>
+<h3 id="概要">概要</h3>
+<p>ビリヤード台を上空から俯瞰する視点。</p>
+<p>カメラは台の上方に配置され、基本的に台全体を見渡せるようにする。</p>
+<h3 id="特徴">特徴</h3>
+<ul>
+<li>台全体の状況を把握しやすい。</li>
+<li>ボール同士の位置関係を確認しやすい。</li>
+<li>ショット方向を決定しやすい。</li>
+<li>ゲーム状況を俯瞰できる。</li>
+</ul>
+<h3 id="用途">用途</h3>
+<ul>
+<li>ショット方向の調整</li>
+<li>ボール配置の確認</li>
+<li>ゲーム状況の把握</li>
+<li>ショット後のボールの動きの確認</li>
+</ul>
+<hr>
+<h2 id="83-aiming-view的球の後方から見下ろす視点">8.3 Aiming View（的球の後方から見下ろす視点）</h2>
+<h3 id="概要-1">概要</h3>
+<p>手球または対象となるボールの後方から、ビリヤード台を見下ろす視点。</p>
+<p>主にショットの照準を行う際に使用する。</p>
+<h3 id="特徴-1">特徴</h3>
+<ul>
+<li>ショット方向を直感的に決めやすい。</li>
+<li>手球と対象球の位置関係を把握しやすい。</li>
+<li>ショット時の奥行きを確認できる。</li>
+<li>ボールの狙い位置を確認しやすい。</li>
+</ul>
+<h3 id="用途-1">用途</h3>
+<ul>
+<li>ショット方向の調整</li>
+<li>対象球の狙い</li>
+<li>ショット前の状況確認</li>
+</ul>
+<hr>
+<h2 id="84-orbit-view台の周囲を回る視点">8.4 Orbit View（台の周囲を回る視点）</h2>
+<h3 id="概要-2">概要</h3>
+<p>ビリヤード台を中心にカメラが台の周囲を移動し、台の方向を向き続ける視点。</p>
+<h3 id="特徴-2">特徴</h3>
+<ul>
+<li>台の周囲を自由に回転できる。</li>
+<li>台の方向を常に向く。</li>
+<li>高さや距離を調整できるようにする。</li>
+<li>台の立体的な状況を確認できる。</li>
+</ul>
+<h3 id="用途-2">用途</h3>
+<ul>
+<li>台全体の状況確認</li>
+<li>ボール配置の確認</li>
+<li>好みの視点からの観戦</li>
+<li>ショット後のボールの動きを追う</li>
+</ul>
+<hr>
+<h2 id="85-free-viewフリービュー">8.5 Free View（フリービュー）</h2>
+<h3 id="概要-3">概要</h3>
+<p>カメラ自身を自由に移動・回転させる視点。</p>
+<p>Orbit Viewとは異なり、カメラが必ずしもビリヤード台を中心に移動する必要はない。</p>
+<h3 id="特徴-3">特徴</h3>
+<ul>
+<li>カメラ位置を自由に変更できる。</li>
+<li>カメラの向きを自由に変更できる。</li>
+<li>台から離れた場所へ移動できる。</li>
+<li>台の周囲・上空・任意の位置から観察できる。</li>
+</ul>
+<h3 id="用途-3">用途</h3>
+<ul>
+<li>自由なゲーム観戦</li>
+<li>台やボールの状況確認</li>
+<li>任意の角度からの視点</li>
+<li>デバッグ・動作確認</li>
+</ul>
+<hr>
+<h1 id="9-ショット時のカメラ仕様">9. ショット時のカメラ仕様</h1>
+<h2 id="91-ショット方向の決定">9.1 ショット方向の決定</h2>
+<p>ショット方向を決定する際は、基本的に以下の視点を使用する。</p>
+<ul>
+<li>Top View</li>
+<li>Aiming View</li>
+</ul>
+<p>これらの視点から、手球を打ち出す方向を調整する。</p>
+<h2 id="92-ショット後のカメラ">9.2 ショット後のカメラ</h2>
+<p>ショット実行後、ボールの運動を確認するための視点を選択できる。</p>
+<h3 id="選択可能な視点">選択可能な視点</h3>
+<ul>
+<li>Top View</li>
+<li>Shot View（ショット直前の視点を維持）</li>
+<li>Orbit View</li>
+</ul>
+<p>ショット直後からボールが停止するまで、選択された視点でボールの動きを確認する。</p>
+<h3 id="top-view">Top View</h3>
+<p>台全体を俯瞰し、ボールの動きを確認する。</p>
+<h3 id="shot-view">Shot View</h3>
+<p>ショット実行直前のカメラ視点を維持し、ボールの動きを確認する。</p>
+<h3 id="orbit-view">Orbit View</h3>
+<p>台の周囲をカメラが移動しながら、ボールの動きを確認する。</p>
+<h2 id="93-視点切り替え">9.3 視点切り替え</h2>
+<p>ゲーム中、プレイヤーはカメラ視点を切り替えることができる。</p>
+<p>視点切り替え時は、必要に応じてカメラを滑らかに移動させ、急激な視点変化を抑制する。</p>
+<hr>
+<h1 id="10-ショット操作仕様">10. ショット操作仕様</h1>
+<h2 id="101-概要">10.1 概要</h2>
+<p>ショット操作は以下の段階に分けて行う。</p>
+<ol>
+<li>ショット方向の調整</li>
+<li>打点の調整</li>
+<li>ショットパワーの決定</li>
+<li>ショットの実行</li>
+</ol>
+<hr>
+<h2 id="102-ショット方向の調整">10.2 ショット方向の調整</h2>
+<p>プレイヤーはTop ViewまたはAiming Viewを使用し、手球の打ち出し方向を決定する。</p>
+<h3 id="操作">操作</h3>
+<ul>
+<li>マウスまたはアナログスティックによる方向調整</li>
+<li>左右入力による照準回転</li>
+</ul>
+<p>ショット方向の調整中は、キューおよび照準表示を方向に合わせて更新する。</p>
+<hr>
+<h2 id="103-打点調整">10.3 打点調整</h2>
+<p>ショット方向を決定後、画面右下に打点調整UIを表示する。</p>
+<h3 id="ui概要">UI概要</h3>
+<p>手球を正面から見た図を表示し、プレイヤーが打点を選択できるようにする。</p>
+<h3 id="設定可能な打点">設定可能な打点</h3>
+<ul>
+<li>中央</li>
+<li>上</li>
+<li>下</li>
+<li>左</li>
+<li>右</li>
+<li>上下左右の各斜め方向</li>
+</ul>
+<p>必要に応じて、打点をより細かく調整可能とする。</p>
+<h3 id="動作-1">動作</h3>
+<ul>
+<li>UI上で打点を選択する。</li>
+<li>選択された打点をショットに反映する。</li>
+<li>打点決定後、パワー設定へ移行する。</li>
+</ul>
+<hr>
+<h2 id="104-パワー設定">10.4 パワー設定</h2>
+<p>打点決定後、ショットパワーを設定する。</p>
+<p>パワー操作方式は、事前にゲーム設定で選択した方式に従う。</p>
+<h3 id="mode-aゲージ方式">Mode A：ゲージ方式</h3>
+<h4 id="概要-4">概要</h4>
+<p>ショットキーを使用して、ゲージの動きによりショットパワーを決定する。</p>
+<h4 id="操作手順">操作手順</h4>
+<ol>
+<li>パワーゲージを表示する。</li>
+<li>ショットキーを1回押す。</li>
+<li>ゲージが自動的に移動する。</li>
+<li>再度ショットキーを押す。</li>
+<li>押したタイミングに応じてパワーを決定する。</li>
+<li>決定したパワーでショットを実行する。</li>
+</ol>
+<h4 id="パワー決定">パワー決定</h4>
+<p>ゲージの位置に応じてショットパワーを決定する。</p>
+<hr>
+<h3 id="mode-bアナログスティック方式">Mode B：アナログスティック方式</h3>
+<h4 id="概要-5">概要</h4>
+<p>アナログスティックの引き動作および戻し動作を計測し、ショットパワーを決定する方式。</p>
+<h4 id="操作手順-1">操作手順</h4>
+<ol>
+<li>アナログスティックを下方向へ引く。</li>
+<li>引いた量を計測する。</li>
+<li>スティックを上方向へ戻す。</li>
+<li>戻す速度を計測する。</li>
+<li>引き量および戻し速度に応じてパワーを決定する。</li>
+<li>決定したパワーでショットを実行する。</li>
+</ol>
+<h4 id="パワー決定-1">パワー決定</h4>
+<ul>
+<li>スティックの引き量</li>
+<li>スティックを戻す速度</li>
+</ul>
+<p>これらの値を基にショットパワーを算出する。</p>
+<hr>
+<h2 id="105-ショット実行">10.5 ショット実行</h2>
+<p>パワー決定後、キューによる打撃動作を行い、手球を打ち出す。</p>
+<h3 id="処理">処理</h3>
+<ol>
+<li>キューの打撃アニメーションを実行する。</li>
+<li>設定された打点・方向・パワーを手球へ反映する。</li>
+<li>ボールの物理シミュレーションを開始する。</li>
+<li>プレイヤーによるショット操作を無効化する。</li>
+<li>ボール停止待ち状態へ移行する。</li>
+</ol>
+<hr>
+<h1 id="11-ボール停止後の処理">11. ボール停止後の処理</h1>
+<h2 id="111-停止判定">11.1 停止判定</h2>
+<p>ボールの運動が停止したと判断された場合、ショット処理を終了する。</p>
+<h2 id="112-判定処理">11.2 判定処理</h2>
+<ul>
+<li>ポケットイン判定</li>
+<li>ファウル判定</li>
+<li>勝敗判定</li>
+<li>ターン継続判定</li>
+<li>プレイヤー交代判定</li>
+</ul>
+<h2 id="113-次のターン">11.3 次のターン</h2>
+<p>判定結果に基づき、次のプレイヤーまたは現在のプレイヤーに操作権を与える。</p>
+<p>次のターン開始時には、プレイヤーが再び視点およびショット操作を行える状態にする。</p>
+<hr>
+<h1 id="12-ui仕様">12. UI仕様</h1>
+<h2 id="121-タイトル画面ui">12.1 タイトル画面UI</h2>
+<ul>
+<li>Game Title</li>
+<li>Start</li>
+<li>Exit</li>
+</ul>
+<h2 id="122-ゲーム設定ui">12.2 ゲーム設定UI</h2>
+<ul>
+<li>Player 1操作方式（Human / CPU）</li>
+<li>Player 2操作方式（Human / CPU）</li>
+<li>Rule Selection</li>
+<li>First Player Selection</li>
+<li>Start Game</li>
+<li>Back</li>
+</ul>
+<h2 id="123-ゲーム中ui">12.3 ゲーム中UI</h2>
+<ul>
+<li>現在のプレイヤー</li>
+<li>プレイヤー情報</li>
+<li>ボールの残り状況</li>
+<li>ルールに関する情報</li>
+<li>カメラ視点切り替え情報</li>
+<li>ショット方向の照準</li>
+<li>打点調整UI</li>
+<li>パワーゲージ</li>
+<li>操作ガイド</li>
+</ul>
+<h2 id="124-打点調整ui">12.4 打点調整UI</h2>
+<p>画面右下に表示する。</p>
+<p>手球を正面から見た図を表示し、ショットの打点を視覚的に選択できるようにする。</p>
+<h2 id="125-パワーゲージui">12.5 パワーゲージUI</h2>
+<p>ゲージ方式選択時に表示する。</p>
+<p>現在のパワーおよびゲージ位置を確認できるようにする。</p>
+<h2 id="126-リザルト画面ui">12.6 リザルト画面UI</h2>
+<ul>
+<li>勝敗結果</li>
+<li>Winner</li>
+<li>Rematch</li>
+<li>Title</li>
+</ul>
+<hr>
+<h1 id="13-操作方法">13. 操作方法</h1>
+<h2 id="131-基本操作仮">13.1 基本操作（仮）</h2>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>キーボード / マウス</th>
+<th>コントローラー</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ショット方向調整</td>
+<td>マウス移動 / A・D</td>
+<td>左スティック左右</td>
+<td>ショット方向を調整</td>
+</tr>
+<tr>
+<td>打点調整</td>
+<td>マウス</td>
+<td>右スティック</td>
+<td>手球の打点を調整</td>
+</tr>
+<tr>
+<td>パワー決定</td>
+<td>Space</td>
+<td>A / 決定ボタン</td>
+<td>パワー決定・ショット操作</td>
+</tr>
+<tr>
+<td>視点切り替え</td>
+<td>V</td>
+<td>Y / 視点ボタン</td>
+<td>カメラモード切り替え</td>
+</tr>
+<tr>
+<td>カメラ回転</td>
+<td>マウス / 矢印</td>
+<td>右スティック</td>
+<td>カメラ方向調整</td>
+</tr>
+<tr>
+<td>カメラ移動</td>
+<td>WASD</td>
+<td>左スティック</td>
+<td>Free Viewで移動</td>
+</tr>
+<tr>
+<td>カメラ上昇・下降</td>
+<td>Q / E</td>
+<td>LB / RB</td>
+<td>Free Viewで高度調整</td>
+</tr>
+<tr>
+<td>決定</td>
+<td>Enter</td>
+<td>A</td>
+<td>UI選択</td>
+</tr>
+<tr>
+<td>戻る</td>
+<td>Esc</td>
+<td>B</td>
+<td>前画面へ戻る</td>
+</tr>
+<tr>
+<td>メニュー</td>
+<td>Esc</td>
+<td>Menu</td>
+<td>ポーズ・メニュー表示</td>
+</tr>
+</tbody>
+</table>
+<p>※操作方法は仮仕様。ゲーム実装時に変更可能とする。</p>
+<hr>
+<h1 id="14-ショット操作モード設定">14. ショット操作モード設定</h1>
+<p>ゲーム設定でショットパワー操作方式を選択する。</p>
+<h2 id="141-設定項目">14.1 設定項目</h2>
+<ul>
+<li>Power Gauge Mode</li>
+<li>Analog Stick Mode</li>
+</ul>
+<h2 id="142-power-gauge-mode">14.2 Power Gauge Mode</h2>
+<p>ボタンを2回押すことでゲージを停止させ、パワーを決定する。</p>
+<h2 id="143-analog-stick-mode">14.3 Analog Stick Mode</h2>
+<p>アナログスティックの引き量および戻し速度によってパワーを決定する。</p>
+<h2 id="144-設定の適用">14.4 設定の適用</h2>
+<p>設定した操作方式はゲーム中の全ショットに適用する。</p>
+<hr>
+<h1 id="15-画面状態一覧">15. 画面・状態一覧</h1>
+<table>
+<thead>
+<tr>
+<th>State / Screen</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Title</td>
+<td>タイトル画面</td>
+</tr>
+<tr>
+<td>Game Setup</td>
+<td>プレイヤー・ルール・先攻設定</td>
+</tr>
+<tr>
+<td>Banking</td>
+<td>バンキングによる先攻決定</td>
+</tr>
+<tr>
+<td>Game Preparation</td>
+<td>ゲーム初期化</td>
+</tr>
+<tr>
+<td>Break Shot</td>
+<td>ブレイクショット</td>
+</tr>
+<tr>
+<td>Player Turn</td>
+<td>通常ショット操作</td>
+</tr>
+<tr>
+<td>Ball Simulation</td>
+<td>ボール運動中</td>
+</tr>
+<tr>
+<td>Shot Result</td>
+<td>ショット結果判定</td>
+</tr>
+<tr>
+<td>Turn Change</td>
+<td>プレイヤー交代</td>
+</tr>
+<tr>
+<td>Victory</td>
+<td>勝利演出</td>
+</tr>
+<tr>
+<td>Result</td>
+<td>リザルト画面</td>
+</tr>
+<tr>
+<td>Rematch Setup</td>
+<td>再戦準備</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h1 id="16-実装上の補足">16. 実装上の補足</h1>
+<ul>
+<li>カメラモードはそれぞれ独立した制御方式とする。</li>
+<li>ショット操作中とボール運動中でプレイヤー入力を切り替える。</li>
+<li>ショット中はボールが停止するまで次のショットを受け付けない。</li>
+<li>打点UIとパワーUIはショット操作段階に応じて表示を切り替える。</li>
+<li>CPU操作の場合も人間と同様のゲーム進行を行う。</li>
+<li>プレイヤー設定、ルール設定、先攻設定をゲーム開始前に確定させる。</li>
+<li>再戦時には前回の設定を引き継ぐことを基本とする。</li>
+<li>各視点のカメラ位置・角度・移動速度等は別途調整可能とする。</li>
+</ul>
+<hr>
+<h1 id="17-今後詳細化する項目">17. 今後詳細化する項目</h1>
+<ul>
+<li>9 Ballの詳細なルール判定</li>
+<li>バンキングの判定基準</li>
+<li>CPUの思考・ショット選択</li>
+<li>カメラ操作の具体的なキー割り当て</li>
+<li>各カメラモードの移動範囲・制限</li>
+<li>打点UIの詳細デザイン</li>
+<li>パワーゲージの速度・判定方式</li>
+<li>アナログスティック方式の算出式</li>
+<li>UI遷移時のアニメーション</li>
+<li>ボール追従・カメラ演出</li>
+<li>ポーズ画面・設定画面</li>
+<li>物理演算・衝突判定の詳細仕様</li>
+<li>サウンド・演出仕様</li>
+</ul>
+
+</body>
+</html>
