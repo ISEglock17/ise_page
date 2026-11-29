@@ -1,0 +1,1592 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>クラス設計書.md</title>
+<meta http-equiv="Content-type" content="text/html;charset=UTF-8">
+
+<style>
+/* https://github.com/microsoft/vscode/blob/master/extensions/markdown-language-features/media/markdown.css */
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+body {
+	font-family: var(--vscode-markdown-font-family, -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif);
+	font-size: var(--vscode-markdown-font-size, 14px);
+	padding: 0 26px;
+	line-height: var(--vscode-markdown-line-height, 22px);
+	word-wrap: break-word;
+}
+
+#code-csp-warning {
+	position: fixed;
+	top: 0;
+	right: 0;
+	color: white;
+	margin: 16px;
+	text-align: center;
+	font-size: 12px;
+	font-family: sans-serif;
+	background-color:#444444;
+	cursor: pointer;
+	padding: 6px;
+	box-shadow: 1px 1px 1px rgba(0,0,0,.25);
+}
+
+#code-csp-warning:hover {
+	text-decoration: none;
+	background-color:#007acc;
+	box-shadow: 2px 2px 2px rgba(0,0,0,.25);
+}
+
+body.scrollBeyondLastLine {
+	margin-bottom: calc(100vh - 22px);
+}
+
+body.showEditorSelection .code-line {
+	position: relative;
+}
+
+body.showEditorSelection .code-active-line:before,
+body.showEditorSelection .code-line:hover:before {
+	content: "";
+	display: block;
+	position: absolute;
+	top: 0;
+	left: -12px;
+	height: 100%;
+}
+
+body.showEditorSelection li.code-active-line:before,
+body.showEditorSelection li.code-line:hover:before {
+	left: -30px;
+}
+
+.vscode-light.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.15);
+}
+
+.vscode-light.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.40);
+}
+
+.vscode-light.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+.vscode-dark.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.4);
+}
+
+.vscode-dark.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.60);
+}
+
+.vscode-dark.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+.vscode-high-contrast.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 160, 0, 0.7);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 160, 0, 1);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+img {
+	max-width: 100%;
+	max-height: 100%;
+}
+
+a {
+	text-decoration: none;
+}
+
+a:hover {
+	text-decoration: underline;
+}
+
+a:focus,
+input:focus,
+select:focus,
+textarea:focus {
+	outline: 1px solid -webkit-focus-ring-color;
+	outline-offset: -1px;
+}
+
+hr {
+	border: 0;
+	height: 2px;
+	border-bottom: 2px solid;
+}
+
+h1 {
+	padding-bottom: 0.3em;
+	line-height: 1.2;
+	border-bottom-width: 1px;
+	border-bottom-style: solid;
+}
+
+h1, h2, h3 {
+	font-weight: normal;
+}
+
+table {
+	border-collapse: collapse;
+}
+
+table > thead > tr > th {
+	text-align: left;
+	border-bottom: 1px solid;
+}
+
+table > thead > tr > th,
+table > thead > tr > td,
+table > tbody > tr > th,
+table > tbody > tr > td {
+	padding: 5px 10px;
+}
+
+table > tbody > tr + tr > td {
+	border-top: 1px solid;
+}
+
+blockquote {
+	margin: 0 7px 0 5px;
+	padding: 0 16px 0 10px;
+	border-left-width: 5px;
+	border-left-style: solid;
+}
+
+code {
+	font-family: Menlo, Monaco, Consolas, "Droid Sans Mono", "Courier New", monospace, "Droid Sans Fallback";
+	font-size: 1em;
+	line-height: 1.357em;
+}
+
+body.wordWrap pre {
+	white-space: pre-wrap;
+}
+
+pre:not(.hljs),
+pre.hljs code > div {
+	padding: 16px;
+	border-radius: 3px;
+	overflow: auto;
+}
+
+pre code {
+	color: var(--vscode-editor-foreground);
+	tab-size: 4;
+}
+
+/** Theming */
+
+.vscode-light pre {
+	background-color: rgba(220, 220, 220, 0.4);
+}
+
+.vscode-dark pre {
+	background-color: rgba(10, 10, 10, 0.4);
+}
+
+.vscode-high-contrast pre {
+	background-color: rgb(0, 0, 0);
+}
+
+.vscode-high-contrast h1 {
+	border-color: rgb(0, 0, 0);
+}
+
+.vscode-light table > thead > tr > th {
+	border-color: rgba(0, 0, 0, 0.69);
+}
+
+.vscode-dark table > thead > tr > th {
+	border-color: rgba(255, 255, 255, 0.69);
+}
+
+.vscode-light h1,
+.vscode-light hr,
+.vscode-light table > tbody > tr + tr > td {
+	border-color: rgba(0, 0, 0, 0.18);
+}
+
+.vscode-dark h1,
+.vscode-dark hr,
+.vscode-dark table > tbody > tr + tr > td {
+	border-color: rgba(255, 255, 255, 0.18);
+}
+
+</style>
+
+<style>
+pre code.hljs {
+  display: block;
+  overflow-x: auto;
+  padding: 1em
+}
+code.hljs {
+  padding: 3px 5px
+}
+/*!
+  Theme: GitHub Dark
+  Description: Dark theme as seen on github.com
+  Author: github.com
+  Maintainer: @Hirse
+  Updated: 2021-05-15
+
+  Outdated base version: https://github.com/primer/github-syntax-dark
+  Current colors taken from GitHub's CSS
+*/
+.hljs {
+  color: #c9d1d9;
+  background: #0d1117
+}
+.hljs-doctag,
+.hljs-keyword,
+.hljs-meta .hljs-keyword,
+.hljs-template-tag,
+.hljs-template-variable,
+.hljs-type,
+.hljs-variable.language_ {
+  /* prettylights-syntax-keyword */
+  color: #ff7b72
+}
+.hljs-title,
+.hljs-title.class_,
+.hljs-title.class_.inherited__,
+.hljs-title.function_ {
+  /* prettylights-syntax-entity */
+  color: #d2a8ff
+}
+.hljs-attr,
+.hljs-attribute,
+.hljs-literal,
+.hljs-meta,
+.hljs-number,
+.hljs-operator,
+.hljs-variable,
+.hljs-selector-attr,
+.hljs-selector-class,
+.hljs-selector-id {
+  /* prettylights-syntax-constant */
+  color: #79c0ff
+}
+.hljs-regexp,
+.hljs-string,
+.hljs-meta .hljs-string {
+  /* prettylights-syntax-string */
+  color: #a5d6ff
+}
+.hljs-built_in,
+.hljs-symbol {
+  /* prettylights-syntax-variable */
+  color: #ffa657
+}
+.hljs-comment,
+.hljs-code,
+.hljs-formula {
+  /* prettylights-syntax-comment */
+  color: #8b949e
+}
+.hljs-name,
+.hljs-quote,
+.hljs-selector-tag,
+.hljs-selector-pseudo {
+  /* prettylights-syntax-entity-tag */
+  color: #7ee787
+}
+.hljs-subst {
+  /* prettylights-syntax-storage-modifier-import */
+  color: #c9d1d9
+}
+.hljs-section {
+  /* prettylights-syntax-markup-heading */
+  color: #1f6feb;
+  font-weight: bold
+}
+.hljs-bullet {
+  /* prettylights-syntax-markup-list */
+  color: #f2cc60
+}
+.hljs-emphasis {
+  /* prettylights-syntax-markup-italic */
+  color: #c9d1d9;
+  font-style: italic
+}
+.hljs-strong {
+  /* prettylights-syntax-markup-bold */
+  color: #c9d1d9;
+  font-weight: bold
+}
+.hljs-addition {
+  /* prettylights-syntax-markup-inserted */
+  color: #aff5b4;
+  background-color: #033a16
+}
+.hljs-deletion {
+  /* prettylights-syntax-markup-deleted */
+  color: #ffdcd7;
+  background-color: #67060c
+}
+.hljs-char.escape_,
+.hljs-link,
+.hljs-params,
+.hljs-property,
+.hljs-punctuation,
+.hljs-tag {
+  /* purposely ignored */
+  
+}
+</style>
+
+<style>
+/*
+ * Markdown PDF CSS
+ */
+
+ body {
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif, "Meiryo";
+	padding: 0 12px;
+}
+
+pre {
+	background-color: #f8f8f8;
+	border: 1px solid #cccccc;
+	border-radius: 3px;
+	overflow-x: auto;
+	white-space: pre-wrap;
+	overflow-wrap: break-word;
+}
+
+pre:not(.hljs) {
+	padding: 23px;
+	line-height: 19px;
+}
+
+blockquote {
+	background: rgba(127, 127, 127, 0.1);
+	border-color: rgba(0, 122, 204, 0.5);
+}
+
+.emoji {
+	height: 1.4em;
+}
+
+code {
+	font-size: 14px;
+	line-height: 19px;
+}
+
+/* for inline code */
+:not(pre):not(.hljs) > code {
+	color: #C9AE75; /* Change the old color so it seems less like an error */
+	font-size: inherit;
+}
+
+/* Page Break : use <div class="page"/> or <div class="page"></div> to insert page break
+-------------------------------------------------------- */
+.page {
+	page-break-after: always;
+}
+
+</style>
+<link rel="stylesheet" href="file://c:\Users\ISE\Desktop\ビリヤード\style.css" type="text/css">
+<script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+</head>
+<body>
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: document.body.classList.contains('vscode-dark') || document.body.classList.contains('vscode-high-contrast')
+          ? 'dark'
+          : 'default'
+    });
+  </script>
+<h1 id="3dビリヤードゲーム">3Dビリヤードゲーム</h1>
+<h1 id="クラス図ゲームフロー実装手順書">クラス図・ゲームフロー実装手順書</h1>
+<hr>
+<h2 id="1-概要">1. 概要</h2>
+<h3 id="11-目的">1.1 目的</h3>
+<p>本資料は、3Dビリヤードゲームの開発におけるクラス構成、各クラスの役割、ゲーム全体の進行フロー、および各ゲームフローを実装する際のプログラム上の処理手順をまとめたものである。</p>
+<p>本ゲームでは、ゲーム全体の進行管理、プレイヤー操作、ボール・キューの制御、カメラ操作、UI表示、ルール判定などの機能をクラス単位で分離し、それぞれの責務を明確にする。</p>
+<p>また、ゲームの状態に応じて処理を切り替える構成とし、各機能間の依存関係を整理することで、機能の追加・変更・修正を容易にすることを目的とする。</p>
+<h3 id="12-ゲーム概要">1.2 ゲーム概要</h3>
+<p>本ゲームは、3D空間上のビリヤード台を使用し、プレイヤーがキューを操作してボールを打ち、9 Ballのルールに基づいて対戦するゲームである。</p>
+<p>ゲーム開始時にプレイヤーの操作方式や先攻を設定し、先攻プレイヤーがブレイクショットを行う。その後、各プレイヤーが交互にショットを行い、ルール判定によってターン継続・交代・勝敗を決定する。</p>
+<h3 id="13-基本仕様">1.3 基本仕様</h3>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ゲーム形式</td>
+<td>3Dビリヤード</td>
+</tr>
+<tr>
+<td>ゲームルール</td>
+<td>9 Ball</td>
+</tr>
+<tr>
+<td>プレイヤー数</td>
+<td>2人</td>
+</tr>
+<tr>
+<td>プレイヤー操作方式</td>
+<td>Human / CPU</td>
+</tr>
+<tr>
+<td>先攻決定方式</td>
+<td>Player1 / Player2 / Banking</td>
+</tr>
+<tr>
+<td>カメラモード</td>
+<td>Top View / Aiming View / Orbit View / Free View</td>
+</tr>
+<tr>
+<td>ショットパワー入力</td>
+<td>Gauge Mode / Analog Stick Motion Mode</td>
+</tr>
+<tr>
+<td>ゲーム終了条件</td>
+<td>9番ボールの合法的なポケットによる勝敗確定</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h1 id="2-システム設計方針">2. システム設計方針</h1>
+<h2 id="21-基本構成">2.1 基本構成</h2>
+<p>ゲーム全体を以下の役割に分けて構成する。</p>
+<ul>
+<li><strong>GameStateManager</strong>：ゲーム全体の進行管理</li>
+<li><strong>Managerクラス群</strong>：各機能の管理</li>
+<li><strong>Actorクラス群</strong>：ゲーム内オブジェクトの状態・動作</li>
+<li><strong>Componentクラス群</strong>：オブジェクトの機能を構成する部品</li>
+<li><strong>UIクラス群</strong>：画面表示・UI操作</li>
+<li><strong>Ruleクラス群</strong>：ゲームルール・勝敗判定</li>
+</ul>
+<p>各クラスはそれぞれの責務に従って処理を行い、ゲーム全体の進行はGameStateManagerを中心に管理する。</p>
+<h2 id="22-クラス設計の基本ルール">2.2 クラス設計の基本ルール</h2>
+<ol>
+<li>各クラスは原則として単一の責務を持つ。</li>
+<li>ゲーム全体の状態遷移はGameStateManagerが管理する。</li>
+<li>各Managerは担当機能の処理を管理する。</li>
+<li>Actorは個々のゲームオブジェクトの状態と動作を担当する。</li>
+<li>UIの表示制御とゲームロジックを分離する。</li>
+<li>物理演算は物理エンジンまたはPhysics関連Componentに委譲する。</li>
+<li>クラス間の依存関係を必要最小限にする。</li>
+<li>Manager同士の相互依存や循環参照をなるべく避ける。</li>
+<li>ゲーム状態とカメラ状態は独立して管理する。</li>
+<li>HumanとCPUで共通するゲーム処理は共有し、入力・思考部分を分離する。</li>
+</ol>
+<hr>
+<h1 id="3-クラス構成">3. クラス構成</h1>
+<h2 id="31-クラス一覧">3.1 クラス一覧</h2>
+<table>
+<thead>
+<tr>
+<th>クラス名</th>
+<th>分類</th>
+<th>主な役割</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GameStateManager</td>
+<td>Manager</td>
+<td>ゲーム全体の進行・状態遷移</td>
+</tr>
+<tr>
+<td>PlayerManager</td>
+<td>Manager</td>
+<td>プレイヤー管理・ターン管理</td>
+</tr>
+<tr>
+<td>Player</td>
+<td>Data / Object</td>
+<td>プレイヤー情報</td>
+</tr>
+<tr>
+<td>BallManager</td>
+<td>Manager</td>
+<td>全ボールの生成・管理・状態監視</td>
+</tr>
+<tr>
+<td>BallActor</td>
+<td>Actor</td>
+<td>個々のボールの状態・動作</td>
+</tr>
+<tr>
+<td>CueManager</td>
+<td>Manager</td>
+<td>キュー操作・照準・ショット制御</td>
+</tr>
+<tr>
+<td>CueActor</td>
+<td>Actor</td>
+<td>キュー本体の動作</td>
+</tr>
+<tr>
+<td>CameraManager</td>
+<td>Manager</td>
+<td>カメラモード切り替え・視点制御</td>
+</tr>
+<tr>
+<td>CameraActor</td>
+<td>Actor</td>
+<td>個々のカメラの位置・向き・移動</td>
+</tr>
+<tr>
+<td>InputManager</td>
+<td>Manager</td>
+<td>入力取得・入力振り分け</td>
+</tr>
+<tr>
+<td>UIManager</td>
+<td>Manager</td>
+<td>UI表示・更新・操作</td>
+</tr>
+<tr>
+<td>RuleManager</td>
+<td>Manager</td>
+<td>ルール判定・勝敗判定・ターン判定</td>
+</tr>
+<tr>
+<td>TableManager</td>
+<td>Manager</td>
+<td>テーブル・ポケット管理</td>
+</tr>
+<tr>
+<td>TableActor</td>
+<td>Actor</td>
+<td>テーブル本体</td>
+</tr>
+<tr>
+<td>PocketActor</td>
+<td>Actor</td>
+<td>ポケットの位置・判定</td>
+</tr>
+<tr>
+<td>CPUController</td>
+<td>Controller</td>
+<td>CPUの思考・ショット決定</td>
+</tr>
+<tr>
+<td>ShotData</td>
+<td>Data</td>
+<td>ショットに関するデータ</td>
+</tr>
+<tr>
+<td>ShotResult</td>
+<td>Data</td>
+<td>ショット結果に関するデータ</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="32-各クラスの役割">3.2 各クラスの役割</h2>
+<h3 id="gamestatemanager">GameStateManager</h3>
+<p>ゲーム全体の進行を管理するクラス。</p>
+<p>各Managerを保持し、現在のゲーム状態に応じて処理を切り替える。ゲームの開始、ターン開始、ショット開始、ショット終了、勝敗確定などの進行を管理する。</p>
+<p>主な処理：</p>
+<ul>
+<li>各Managerの初期化</li>
+<li>ゲーム状態の管理</li>
+<li>状態遷移</li>
+<li>ゲーム開始</li>
+<li>ターン開始</li>
+<li>ショット開始</li>
+<li>ショット終了</li>
+<li>ルール判定の呼び出し</li>
+<li>ゲーム終了処理</li>
+<li>リマッチ・タイトルへの遷移</li>
+</ul>
+<h3 id="playermanager">PlayerManager</h3>
+<p>プレイヤー情報とターンを管理するクラス。</p>
+<p>主な処理：</p>
+<ul>
+<li>Player1・Player2の初期化</li>
+<li>Human / CPUの設定</li>
+<li>先攻プレイヤーの設定</li>
+<li>現在のプレイヤー取得</li>
+<li>ターン切り替え</li>
+<li>CPUかどうかの判定</li>
+</ul>
+<h3 id="player">Player</h3>
+<p>各プレイヤーの情報を保持するクラス。</p>
+<p>保持する情報：</p>
+<ul>
+<li>プレイヤーID</li>
+<li>プレイヤー種別（Human / CPU）</li>
+<li>勝利数（必要に応じて）</li>
+<li>CPU難易度（必要に応じて）</li>
+</ul>
+<h3 id="ballmanager">BallManager</h3>
+<p>全ボールを管理するクラス。</p>
+<p>主な処理：</p>
+<ul>
+<li>ボールの生成</li>
+<li>ボールの初期配置</li>
+<li>手球の取得</li>
+<li>指定ボールの取得</li>
+<li>全ボールの状態取得</li>
+<li>全ボール停止判定</li>
+<li>ボールのリセット</li>
+</ul>
+<h3 id="ballactor">BallActor</h3>
+<p>個々のボールの状態と動作を管理するクラス。</p>
+<p>保持する情報：</p>
+<ul>
+<li>ボールID</li>
+<li>ボール種別</li>
+<li>位置</li>
+<li>速度</li>
+<li>回転</li>
+<li>移動状態</li>
+<li>ポケット状態</li>
+</ul>
+<p>主な処理：</p>
+<ul>
+<li>位置更新</li>
+<li>速度更新</li>
+<li>力の適用</li>
+<li>回転更新</li>
+<li>停止処理</li>
+<li>ポケット状態更新</li>
+</ul>
+<h3 id="cuemanager">CueManager</h3>
+<p>キュー操作とショット制御を管理するクラス。</p>
+<p>主な処理：</p>
+<ul>
+<li>キューの初期化</li>
+<li>キュー位置・向きの更新</li>
+<li>照準方向の更新</li>
+<li>撞点設定</li>
+<li>ショットパワー設定</li>
+<li>ショット情報の計算</li>
+<li>ショット実行</li>
+<li>手球への力の適用</li>
+</ul>
+<h3 id="cueactor">CueActor</h3>
+<p>キュー本体の位置・向き・動作を管理するクラス。</p>
+<p>主な処理：</p>
+<ul>
+<li>キューの位置設定</li>
+<li>キューの方向設定</li>
+<li>引き動作</li>
+<li>突き動作</li>
+<li>ショットアニメーション</li>
+</ul>
+<h3 id="cameramanager">CameraManager</h3>
+<p>ゲーム内のカメラを管理するクラス。</p>
+<p>主な処理：</p>
+<ul>
+<li>カメラモード切り替え</li>
+<li>Top View設定</li>
+<li>Aiming View設定</li>
+<li>Orbit View設定</li>
+<li>Free View設定</li>
+<li>カメラ追従</li>
+<li>カメラ位置・角度更新</li>
+<li>注視対象設定</li>
+</ul>
+<h3 id="cameraactor">CameraActor</h3>
+<p>個々のカメラの位置・向き・移動を管理するクラス。</p>
+<p>主な処理：</p>
+<ul>
+<li>位置設定</li>
+<li>角度設定</li>
+<li>移動</li>
+<li>回転</li>
+<li>注視点設定</li>
+<li>追従</li>
+</ul>
+<h3 id="inputmanager">InputManager</h3>
+<p>入力デバイスから操作を取得し、対応するクラスへ入力を振り分けるクラス。</p>
+<p>主な処理：</p>
+<ul>
+<li>キーボード入力取得</li>
+<li>マウス入力取得</li>
+<li>コントローラー入力取得</li>
+<li>照準操作入力</li>
+<li>撞点操作入力</li>
+<li>パワー操作入力</li>
+<li>カメラ操作入力</li>
+<li>UI操作入力</li>
+</ul>
+<h3 id="uimanager">UIManager</h3>
+<p>ゲーム内UIの表示・更新を管理するクラス。</p>
+<p>主な処理：</p>
+<ul>
+<li>タイトル画面表示</li>
+<li>設定画面表示</li>
+<li>プレイヤー情報表示</li>
+<li>ターン表示</li>
+<li>照準UI表示</li>
+<li>撞点UI表示</li>
+<li>パワーゲージ表示</li>
+<li>勝敗表示</li>
+<li>リザルト画面表示</li>
+<li>UIの更新・非表示</li>
+</ul>
+<h3 id="rulemanager">RuleManager</h3>
+<p>ゲームルールに関する判定を管理するクラス。</p>
+<p>主な処理：</p>
+<ul>
+<li>ショット結果取得</li>
+<li>ファウル判定</li>
+<li>ポケットされたボールの判定</li>
+<li>9番ボールの勝利判定</li>
+<li>ターン継続判定</li>
+<li>次のプレイヤー判定</li>
+<li>判定結果の返却</li>
+</ul>
+<h3 id="tablemanager">TableManager</h3>
+<p>テーブルおよびポケットを管理するクラス。</p>
+<p>主な処理：</p>
+<ul>
+<li>テーブル初期化</li>
+<li>ポケット初期化</li>
+<li>テーブル情報取得</li>
+<li>ポケット位置取得</li>
+<li>ポケット判定に必要な情報提供</li>
+<li>テーブルのリセット</li>
+</ul>
+<h3 id="cpucontroller">CPUController</h3>
+<p>CPUプレイヤーの思考処理を担当するクラス。</p>
+<p>主な処理：</p>
+<ul>
+<li>盤面情報の取得</li>
+<li>ターゲット選択</li>
+<li>ショット方向決定</li>
+<li>撞点決定</li>
+<li>ショットパワー決定</li>
+<li>ショット実行指示</li>
+</ul>
+<hr>
+<h1 id="4-umlクラス図">4. UMLクラス図</h1>
+<h2 id="41-全体クラス図">4.1 全体クラス図</h2>
+<img src="http://www.plantuml.com/plantuml/svg/ZHZ9RkCszAwl87pA94WwCmLwyA4OZzra13HJ8tQcXw87MdgnYL2aG59PPZ3_Nd0HzPui1xqOvbluzeNwP1qthcjaOH-5QhdX3QiajtRXd16xpa5PQRKHtu6zHoHIA72lBJ1jt44NHM1XDxo1ZUCERhdYUp3iHy4OOvUiwem1vGAEpGUwX6ubVmNJCytP6f_F4z6EIpcGV1vEvra83FXbFcGqRy1mH87FFP5GRUS6cX8TUv9E3FZxSeGqdKHAt0sddi3n7QROecDMjEsMMZcZfOoAhk-7SoIwOAKIJd0fliFPkmIwRslkXkFomDK-kldC-jyUiV4Hzo4u8v1jPnI5R0xQPSWVgXwVoHrtOA6_zMUV42IGEHjYk6qEz3yV_wLv4i6bgk65pPbGxiZeI647VI4nRLzRmD1hOMn2PV0Dk2KMTFOkgt9Ed4TSKbh2j5pV1xwTrd9iyCZISeMiw85UqIpM7nBsMQYbxfGZXj_qvfMh87G24mq_ll62BUhwRw5mM53nP5LzUTbKM8lAwS4L1hW33oRkJh5OQokSqCfIxmRweCxHVJVW0j8BB5TlaGG_ZEnT65X86RJPEDssK0zH8CmXyIrDpzu8ueWWcRXX52yFIj7wdFxsaKp6ipdx1lwQNnFY2QIkX7izGXZj-2I7iBVwIQWzjiL3rxfw10SrjT6dUvATBLoqhNmjcxQJTjmJreTNAogBKZaA6xlEUvIKL1AENJOqLjJT8NPS5CHBnaMp4WQgINFjGRkrVWxzxK5gtljQD2slt5gBK02Hv-DHzIyxKkCB98caw70P1czwsKEhvBBg97SGEnoRC_zdnHtlczqBL5sFnXaLDS7EeUbqCaFgawvfEv_VrUDAMCTL1SH3qw7VW3jsm3hTWtgw4OzKNJ8IHyCw8NKDmx3KDP1fQZEAjepGFGUUKJf61DP-gzjl0fv7GHLgFuR-PNR2ZO7N1e30hhMK-Zcs81AjNl380_ypPYUAzsHCxX9zXlsfzUDYoA1R_OJcftPnUcVTyFAHb0lTBS0ptnUkQWb-y4x1etrJc8Lefi2XCAOGiPYcCBUWkXwUbS-RKTPySz3FM-4aAjs3Vjw0SqBjBG4kH7DV4WWgvH4cA7p3kpszrpla3cmd7G57aDTub9FerY-YZiTi3DhZiZdB0rIFlY7qKbBNY4TCTAqxEUwq0T6tLpfR0-ghK664Xi5DMLVWm3H2mLTueKjRo76lwsQSIdZDp7aULj5-1oMjkmsAXGKj_2F5FRJXm8ZdVW9Ct1aNbN0PDJJ2of4H_StK05ocSSxhJjLayzXqve5NT0STJ40b7gIEzhBfka-A-cYKP8iYUtbMQtiG2lLSa52vBJTxR7W_RXQYEGPEJIqoeEZiIgDfkRvFqodhry-mhDeR4_dYn4I-U7CYsrRWYuZaM0TPjh2-36WcjpZ_CnrAVKfUQUM4wi9MJZ4ANYRU33-BukX1UddvEtsKJ9EW1NcQODY2Jk3nP9qcmUrzcYBtq6aqwahJ1BZgJwY9KxWew7Djzc76pYylsUpZBFcim0-7Z7v_TNK-6rRf0cs8cUR3BEz61Tqw1f9m3Hh81UbQ-AgX6voW-Ms6oxx0AbrTaV2oUSXy1g6CX5O5RlR7n4BP5YeN7WKiFAlj4STwz3d3-OGLwa6R9km3n8sUOKi_2iJ6_4kg3y99UyuRwcbkwWdgE_9zGkyS5ofyj0ZL1IzkWcU9lwlORjS85trM-mNvAAyy2se0SsQW0l44pCJ9M7m2LViFJly1" alt="uml diagram"><h2 id="42-gamestatemanagerの状態図">4.2 GameStateManagerの状態図</h2>
+<img src="http://www.plantuml.com/plantuml/svg/RPDBQuD0483l-olc70YblLLeIPe-Q6b0Og27qCEYKrso3z7PFlvzcLqrQd9Iv_jcN6V6LKko8M-qE2m-ORcyXxqYZKA4ImXaIAHisK826SjY231DjVp39aEDER7HiuspNwenOi8vuK7Qex8b9F2icfQw0d3NWmiP3SfZLZawpqcluGhI6o7wgdE_Z--mzPg4EB5u5gstxZiU9o08xEaNSqzOSDt1u8GtNvJHNciTqbl8oDKrkprayKKQZE-41Dwnb1fkb-p3Xx8JSwrChBXnbfJr27lVJ1KER2ffIsGjtWH9ZCYa5iSxin2Y2xFnQcgPK-gKfMvK_2tA3FEw88Gnkn-UIPyHhTEGnpJiJELSfmOsc0CuQ_-iyQC6iXfljsWz9Dq3FAgsvaKen8ZEDdQ7Hb9UpOsutOo9EqNkVEqFYq-nGblml_4F" alt="uml diagram"><p>※ カメラ状態、ポーズ状態などは上記のゲーム進行状態とは独立して管理する。</p>
+<hr>
+<h1 id="5-ゲーム全体のフロー">5. ゲーム全体のフロー</h1>
+<h2 id="51-ゲーム開始から終了までのフロー">5.1 ゲーム開始から終了までのフロー</h2>
+<img src="http://www.plantuml.com/plantuml/svg/bLJDRjf04BxxAVOOJbLpZ5KbwWDKbNhg4IcciKf95QYgtkfTGTn0LOh0AFobH5IGK21j0Y60nCDCTjTvYyhhjMFpf_PYhMQ-ySnyyyti9LFHezI7Tt55F1Hb1_0V83CWF-pXBSsMLCSo1zm2OWBfykBqeNvkDpkyDL4LHO-XhLTE84t_f2VLtGXA7MW9jFLQIqOKX13QiJizsg-uOQfhUXcFVjAEdg8do7rjknZfzVC3wOf7Ty5z2wGDX8XwlWCP09cvsPbrHsVVGcYQDbbnodvFQByITWk_Kxw422TwXfv74s_rn9lbJjpi90_a6d1FVAyUh2njPzL7lzVQ0cu9iRq1mOTvrgYnGT6UaO0vs8fhrk993MszE0pKntB7j5y1KWRoIyoivL282sum624kjSI-7bCahSII8NWGf9XDB8fFrSqWsZ-pcpaVL7F7njjJeHzX_dYWnpM7x8xlfqQDzSvt8qXFBdJ1lrpmV8RDYhnV1Z85t0NI17B1gZVCklABb_yK4reMXqiZDLkFuvO1liBu4DzFCgigS2JlGAwN9ipJRJQnxCivAzq4pApGuFWkoEvwjMv41RdSmEV_SlhFlAxZLjOYLzAZrVCuY-HpnaUdV5HPlK6kbFEv-_7d1PK6qY_fMYOFuQbv3FY4LUTWcA7IzTXwWT1idPNAtlcIlxq4F1ATcTwPye-3uoGDCHbZtKdmr4GpNwbPPxKpchC2ymiUG336QrStU6N163Dp2ZWRMjHmq8gp3BZ0HpsMCrH5XYHJX--LFIsnxrpulm00" alt="uml diagram"><hr>
+<h1 id="6-ゲームフロー別実装手順">6. ゲームフロー別実装手順</h1>
+<h2 id="61-ゲーム起動タイトル画面">6.1 ゲーム起動・タイトル画面</h2>
+<h3 id="処理概要">処理概要</h3>
+<p>ゲーム起動時に各Managerを初期化し、タイトル画面を表示する。Start入力を受け付けると設定画面へ移行する。</p>
+<h3 id="実装手順">実装手順</h3>
+<ol>
+<li>GameStateManagerの初期化処理を実行する。</li>
+<li>各Managerの初期化処理を呼び出す。</li>
+<li>GameStateをTitleに設定する。</li>
+<li>UIManagerでタイトル画面を表示する。</li>
+<li>InputManagerでStart入力を監視する。</li>
+<li>Start入力を受け取ったらSettingsへ遷移する。</li>
+<li>UIManagerで設定画面を表示する。</li>
+</ol>
+<h3 id="シーケンス図">シーケンス図</h3>
+<img src="http://www.plantuml.com/plantuml/svg/TP0nQiD044NxESMKKk4Bk322568BGM2j0mps82-iLs8rnYIbZC6aTcVS6Blo4LpaCCA4t298Ye9CS3ll_p-V7vL2NbPB2pIJtEEhfJVsK90NCpC5ES6Obgo5X1DobB57AZ7MoOD6kM8b0wuUSQe6B5K0iKvmD6bYS8pA6J5apJi7OKzIXMFKYtmzDM87zyxniY2NTQM2LX02s3mliAu-w-fSRtRrvlgrltqVJu28-6jMZJTcQTi6OOjKWgE_NDsCSTzUxXy7O3U7vryrYnYNbVyBzoG88M8tRwRz0G00" alt="uml diagram"><hr>
+<h2 id="62-ゲーム設定">6.2 ゲーム設定</h2>
+<h3 id="設定項目">設定項目</h3>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>選択内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Player1</td>
+<td>Human / CPU</td>
+</tr>
+<tr>
+<td>Player2</td>
+<td>Human / CPU</td>
+</tr>
+<tr>
+<td>Rule</td>
+<td>9 Ball</td>
+</tr>
+<tr>
+<td>First Player</td>
+<td>Player1 / Player2 / Banking</td>
+</tr>
+<tr>
+<td>Shot Power Mode</td>
+<td>Gauge / Analog Stick Motion</td>
+</tr>
+</tbody>
+</table>
+<h3 id="実装手順-1">実装手順</h3>
+<ol>
+<li>UIManagerが設定画面を表示する。</li>
+<li>InputManagerが設定変更を取得する。</li>
+<li>PlayerManagerに各プレイヤーの操作方式を設定する。</li>
+<li>RuleManagerまたはゲーム設定データにルールを設定する。</li>
+<li>ショットパワー入力方式を設定データに保存する。</li>
+<li>先攻決定方式を保存する。</li>
+<li>設定確定入力を受け取る。</li>
+<li>PlayerSelectまたはBankingの状態へ遷移する。</li>
+</ol>
+<h3 id="シーケンス図-1">シーケンス図</h3>
+<img src="http://www.plantuml.com/plantuml/svg/RP4nJiD044NxFSMKTe7eKw288AmjLh9OV82HizWhx5rhFLQK0wG8HqWw118DgQYuZu5Z8BEEiIMtysR-r_-ph0aTDMN1C2Nh82vmgnohq95ETOM68C9IIK9I0WrcoW7M44ansU6cQcZ4-HGdVCGIFc7USSHZmLWa1LnSGS9X0JAt6wc8jCdg86JC7mpuv-szFHtQb_tNyOCbl9jpyJ_VlRPFHyR_v3hL1Poru0O91wkuHrxzVbkf83opuQwhugufvf3CBSLsevomwpb-grtTY_SRyq6-dp_Rqs4SP6NDWtQbxtYIf2TiQhRAqMJ-Ou6taAfGAS4bNADvr2OBsLAPTVVqNm00" alt="uml diagram"><hr>
+<h2 id="63-先攻決定">6.3 先攻決定</h2>
+<h3 id="処理概要-1">処理概要</h3>
+<p>設定された先攻決定方式に応じて先攻プレイヤーを決定する。</p>
+<h3 id="実装手順-2">実装手順</h3>
+<ol>
+<li>GameStateManagerが先攻決定方式を確認する。</li>
+<li>Player1またはPlayer2指定の場合、PlayerManagerに先攻を設定する。</li>
+<li>Bankingの場合、Banking状態へ遷移する。</li>
+<li>両プレイヤーのバンキング結果を取得する。</li>
+<li>結果を比較する。</li>
+<li>PlayerManagerに先攻プレイヤーを設定する。</li>
+<li>BreakShotへ遷移する。</li>
+</ol>
+<h3 id="フロー図">フロー図</h3>
+<img src="http://www.plantuml.com/plantuml/svg/SoWkIImgAStDuG8pkAoUjdOycxBxsSPTJzVDUZPjvzCz_O-R9Ztjd_PqttHhBgxCD0MDW9p4ojGYmsSzxK_NpRBNL2Z9ICrJq8XCBTRaKb1GKB22oeEqWSrwtBZwnOgrJzVDikPApIbEHHXXHC088rn6A6Wu9UPbP-QbGvL3UI-dTJzTtcsDweh6TO-RjZzkNlwukVbnSmTKyldM2S_cpNcnOiRBdatMg5OIgnuYz6pzb1Txcg52o45dpPMQbvAPniLbvLIKcfWTd95VyhXnnyl6xS-NxxRcAYx9B-1oICrB0GKy0000" alt="uml diagram"><h3 id="banking処理に関する注意">Banking処理に関する注意</h3>
+<p>バンキングの勝敗条件や結果の比較方法は、ルールとして独立して定義する。</p>
+<p>Bankingの処理が終了するまで、通常の9 Ballゲーム進行は開始しない。</p>
+<hr>
+<h2 id="64-ブレイクショット">6.4 ブレイクショット</h2>
+<h3 id="処理概要-2">処理概要</h3>
+<p>先攻プレイヤーがブレイクショットを行い、ゲームを開始する。</p>
+<h3 id="実装手順-3">実装手順</h3>
+<ol>
+<li>GameStateManagerがBreakShot状態に移行する。</li>
+<li>BallManagerがボールを初期配置する。</li>
+<li>PlayerManagerから先攻プレイヤーを取得する。</li>
+<li>CameraManagerが照準可能なカメラを設定する。</li>
+<li>CueManagerがキューを初期化する。</li>
+<li>照準操作を受け付ける。</li>
+<li>撞点設定を行う。</li>
+<li>ショットパワーを設定する。</li>
+<li>ショット確定入力を受け取る。</li>
+<li>CueManagerがショットを実行する。</li>
+<li>GameStateManagerがBallMovingへ遷移する。</li>
+<li>全ボール停止後、Judgingへ遷移する。</li>
+</ol>
+<h3 id="シーケンス図-2">シーケンス図</h3>
+<img src="http://www.plantuml.com/plantuml/svg/NP7DYeCm58NtUOeipQ8lqCNG66R4HK0Gkxyu5xqG4udNwRHFFwIr66SLo7VEkN-NXI7oEZanGsJgQGRFie89MmP62nu6Z18MMRNse6aSt35cWkR8It0ke-MHcZNFDlyWJ1WXv_eewEeCThKGLMlbwKEMLfvbYrnxOWBNX8MOWbyAzLOqIL4XcpL6zFmQOiT6RmcQ9lB3bV2smwvER0mtJLDNPwRasKhI0ysAXH87-FcB_ShOZe4B9SpUwxCJJAigb2YjFBqTss-krVFixYdYAyG-Bv6UipGZ-E5rjUAv-_13Vb3YWluxtVSF" alt="uml diagram"><hr>
+<h2 id="65-ターン開始">6.5 ターン開始</h2>
+<h3 id="処理概要-3">処理概要</h3>
+<p>現在のプレイヤーを確認し、操作可能な状態にする。Humanの場合はプレイヤー入力を受け付け、CPUの場合は思考処理を開始する。</p>
+<h3 id="実装手順-4">実装手順</h3>
+<ol>
+<li>GameStateManagerがStartTurnを呼び出す。</li>
+<li>PlayerManagerから現在のプレイヤーを取得する。</li>
+<li>UIManagerがプレイヤー情報を更新する。</li>
+<li>CameraManagerが照準可能な視点を設定する。</li>
+<li>CueManagerがキューを初期化する。</li>
+<li>PlayerTypeを確認する。</li>
+<li>Humanならプレイヤー操作を開始する。</li>
+<li>CPUならCPUControllerのThinkを呼び出す。</li>
+</ol>
+<h3 id="フロー図-1">フロー図</h3>
+<img src="http://www.plantuml.com/plantuml/svg/SoWkIImgAStDuG8pkAo2GLH8QL6UXgOrbzNp_drFvwnutBZkSVFqnyrh7ZSjUToyv77pdgVzqvxkcsxDnPMPfg3XKPgRc6UlgL2IaPgde16PMgp9fQ2We63rj7NfqwxPJ_kdFzazu-MqxgVBkwsvKdEAKnKqd0D2eMgS0qATy_DAYl9pSbAB548oClEoGHQ3vHutRN_SlFnnS_FZvevdpQrF5snyiQBZ-RhfrbofUIcPQLnSg2fsJNlQDFDnumvhhkAI_08kXzIy592_0000" alt="uml diagram"><hr>
+<h2 id="66-照準調整aiming">6.6 照準調整（Aiming）</h2>
+<h3 id="処理概要-4">処理概要</h3>
+<p>プレイヤーの入力に応じてショット方向を変更する。CueManagerが照準方向を更新し、必要に応じてCameraManagerがカメラを調整する。</p>
+<h3 id="実装手順-5">実装手順</h3>
+<ol>
+<li>GameStateManagerがAiming状態に移行する。</li>
+<li>CameraManagerがAiming Viewを設定する。</li>
+<li>UIManagerが照準UIを表示する。</li>
+<li>InputManagerが照準入力を取得する。</li>
+<li>CueManagerが照準方向を更新する。</li>
+<li>CueActorの向き・位置を更新する。</li>
+<li>CameraManagerが必要に応じてカメラを更新する。</li>
+<li>確定入力を受け取ったらImpactPointSettingへ遷移する。</li>
+</ol>
+<h3 id="シーケンス図-3">シーケンス図</h3>
+<img src="http://www.plantuml.com/plantuml/svg/TPAnQiCm48RtUmgDzj0Nw50YN30Q307ZxeTzTGuioIXdGX-WOwT2f-wTkfT2toQahr4K9THkwAhl_-_-kzDgAnXaiWDWApwezO0F56348DpoY4wKSUCa5JhiAIZSAbCjS8cMQa6XcQIibvfYcjFY0kfZxuZq4g6bW7EhNdeRCuED0IZhIbtTH9swLZM9PikklsFQPVaPDYQoZTzfjet9Se31-r5zFxuTFbyEpq_xhzVznpiefKxhY2OJ2sgsQHr7Q5AhIr3yWcRiK4YplUL0hR1tMJxNw1JpFxeemQvF2ybo8DS1_4bNU7VFmKBA5OTDmSxlf_4JA3Re-dIupDWHMrbxTbAJ2Bi-XnMvBdwB7m00" alt="uml diagram"><hr>
+<h2 id="67-撞点設定impact-point-setting">6.7 撞点設定（Impact Point Setting）</h2>
+<h3 id="処理概要-5">処理概要</h3>
+<p>手球のどこを撞くかを設定する。撞点は手球の中心を基準とした2次元データとして管理する。</p>
+<h3 id="撞点データ">撞点データ</h3>
+<table>
+<thead>
+<tr>
+<th>データ</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ImpactPointX</td>
+<td>左右方向の撞点</td>
+</tr>
+<tr>
+<td>ImpactPointY</td>
+<td>上下方向の撞点</td>
+</tr>
+</tbody>
+</table>
+<h3 id="実装手順-6">実装手順</h3>
+<ol>
+<li>GameStateManagerがImpactPointSetting状態に移行する。</li>
+<li>UIManagerが撞点設定UIを表示する。</li>
+<li>InputManagerが撞点操作を取得する。</li>
+<li>CueManagerが撞点を更新する。</li>
+<li>UIManagerが現在の撞点を表示する。</li>
+<li>確定入力を受け取る。</li>
+<li>PowerSettingへ遷移する。</li>
+</ol>
+<h3 id="シーケンス図-4">シーケンス図</h3>
+<img src="http://www.plantuml.com/plantuml/svg/RP4nJiGm44NxESMKIS45ja0hkOXSH8fa-G2Zn6Gj9RRbdMX5on5MsfO38D5HGCLbqC8nKE857A1-_y__CxFTCqMUnW6ePH-n6UZMH0WKsROsa6EiQ3IAYKrDZdeJaVPOgNgbaIvCd76vncBApM8DjSoObW2Lgl7g6hN43QgTFyWnKCkDjuwrB4g0mVk0v-Fz-ztBnyFh-VJqzlm8Y7XfFvjbZHjCnbHkuN8PBFvbueVfq16RBBOeCydIwuzaQMPS1_2hXF3kniOHKlQystVu5xeid9ZOaUlJmOl67qnKXjcwleIjSTtygKy0" alt="uml diagram"><hr>
+<h2 id="68-ショットパワー設定gauge-mode">6.8 ショットパワー設定（Gauge Mode）</h2>
+<h3 id="処理概要-6">処理概要</h3>
+<p>ショットキーを1回押すとゲージが自動移動し、再度押すとパワーが確定する。</p>
+<h3 id="実装手順-7">実装手順</h3>
+<ol>
+<li>GameStateManagerがPowerSetting状態に移行する。</li>
+<li>UIManagerがパワーゲージを表示する。</li>
+<li>InputManagerがショットキー入力を監視する。</li>
+<li>1回目の入力でゲージ移動を開始する。</li>
+<li>ゲージ値を継続的に更新する。</li>
+<li>2回目の入力でゲージ値を確定する。</li>
+<li>CueManagerにショットパワーを設定する。</li>
+<li>GameStateManagerがShootingへ遷移する。</li>
+</ol>
+<h3 id="フロー図-2">フロー図</h3>
+<img src="http://www.plantuml.com/plantuml/svg/SoWkIImgAStDuG8pkAm2yijJYu9JIqeoyzAjkQmUDqzytBp-SVEUnqsRmEIE5mjNF5-oovgBooeu8x_aSTFQnyrxdhOkVTersvgBApDDGGEkykMqxgVBkv_jw7ZSkDzUKw4a8pLFGICojLYJIq51GG5XzFD5kvwkcsNDbPfJdAgWuPSFauUPytpvxgVTKo6cMOFboZCoSr8LD20Q8PRRQofa5YDqevhmRFQMPzCsGFIcvgL0jUDpIbvAPXeNbvLpQQflObvYUchHuyRLS5KlLgm5gmA5G3uee1utxdZPkFtvyjtMNCKb-GLS3gbvAQ0m1G00" alt="uml diagram"><hr>
+<h2 id="69-ショットパワー設定analog-stick-motion-mode">6.9 ショットパワー設定（Analog Stick Motion Mode）</h2>
+<h3 id="処理概要-7">処理概要</h3>
+<p>アナログスティックの引き込み距離と戻す速度を計測し、ショットパワーを算出する。</p>
+<h3 id="実装手順-8">実装手順</h3>
+<ol>
+<li>GameStateManagerがPowerSetting状態に移行する。</li>
+<li>InputManagerがスティック位置を取得する。</li>
+<li>CueManagerがスティックの引き込み距離を計測する。</li>
+<li>スティックの戻り操作を検出する。</li>
+<li>戻り速度を計測する。</li>
+<li>引き込み距離・戻り速度を基にショットパワーを計算する。</li>
+<li>パワーを確定する。</li>
+<li>GameStateManagerがShootingへ遷移する。</li>
+</ol>
+<h3 id="フロー図-3">フロー図</h3>
+<img src="http://www.plantuml.com/plantuml/svg/FP3DIiD058NtzobcsRv2ih3WMX6wSbdej0tKH98KjsO6RGW4iQ95Mn7YJmlQr5LJqwG-pEtavoqagUtkSC_7T-7K3BEXcxspBfG1f1FjWkfrQfgAsfP1GkOXTv3Fa7qZ-q5-ZUmLEKSstyHk6llYva6iXpA09A9xjDni7Q7rcmNF-SZBfdQo_981b1Qf9FOAcPFSkPjuZ6oGl8r5Fpoe4hD3LL8vfKOL2254sdBvvOi8FtQ2ia0M89yKlxcD_1Rv77cK-aFH3tV4_kg5md-IWNODIYh7shzQNBqBPxIL8XkaYyTqKL1gKsa1I8SzUjHG6ssge_MvTsNJMUcIwXrDArP1QvbRGJfPoM2OsZdKgDei1lm3" alt="uml diagram"><hr>
+<h2 id="610-ショット実行shooting">6.10 ショット実行（Shooting）</h2>
+<h3 id="処理概要-8">処理概要</h3>
+<p>照準方向、撞点、ショットパワーを使用してショット情報を生成し、手球に力を加える。</p>
+<h3 id="shotdata">ShotData</h3>
+<p>ショット時に必要な情報をまとめるデータ構造。</p>
+<table>
+<thead>
+<tr>
+<th>データ</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AimDirection</td>
+<td>ショット方向</td>
+</tr>
+<tr>
+<td>ShotPower</td>
+<td>ショットパワー</td>
+</tr>
+<tr>
+<td>ImpactPoint</td>
+<td>手球の撞点</td>
+</tr>
+<tr>
+<td>Spin</td>
+<td>回転成分</td>
+</tr>
+</tbody>
+</table>
+<h3 id="実装手順-9">実装手順</h3>
+<ol>
+<li>GameStateManagerがShooting状態に移行する。</li>
+<li>CueManagerが照準方向・撞点・パワーを取得する。</li>
+<li>ShotDataを生成する。</li>
+<li>ショットに必要な力を計算する。</li>
+<li>BallManagerから手球を取得する。</li>
+<li>手球に力・回転を適用する。</li>
+<li>CueActorのショット動作を実行する。</li>
+<li>GameStateManagerがBallMoving状態に移行する。</li>
+</ol>
+<h3 id="シーケンス図-5">シーケンス図</h3>
+<img src="http://www.plantuml.com/plantuml/svg/PP51RiGW34NtdC9BMCm5igW6Q1LrmQQSmA9k9YeXY9YglNr5esIIpigIt__V1byNni9rYY9ZuJ6C6HD3ZnDvHYQ72GSgW0lqtfqqjXwfVO0wyBmYVK86OpmOZNkWkzESdHOdAdWSgfqGlNTmUGBhe8ENRmgLoTzcbahOEx0OGutu3vc6Uc9RgSsLIXW7bzspTk6DFgXG2YHEYOMG2LhUCp9kYHewq3d7dzSfrxYGt0JxEatXkOoV9DLzUzqoFN6Jh--KQeEjT61lc8RrAlBl3-UlCGrAN2czj_lz0W00" alt="uml diagram"><hr>
+<h2 id="611-ボール移動ballmoving">6.11 ボール移動（BallMoving）</h2>
+<h3 id="処理概要-9">処理概要</h3>
+<p>ショット実行後、物理演算によってボールが移動する。全てのボールが停止したことを確認するまでゲーム進行を待機する。</p>
+<h3 id="実装手順-10">実装手順</h3>
+<ol>
+<li>GameStateManagerがBallMoving状態を維持する。</li>
+<li>BallManagerが全ボールの状態を監視する。</li>
+<li>Physicsが各ボールの位置・速度・衝突を更新する。</li>
+<li>ポケット判定を行う。</li>
+<li>CameraManagerが選択中のカメラモードに応じて視点を更新する。</li>
+<li>BallManagerが全ボールの停止状態を判定する。</li>
+<li>全ボール停止時、GameStateManagerがJudgingへ遷移する。</li>
+</ol>
+<h3 id="フロー図-4">フロー図</h3>
+<img src="http://www.plantuml.com/plantuml/svg/SoWkIImgAStDuG8pkBYid19pSdppopBpqbzEwtwwlDkQYwiy8pCdLK7ZQUkAnyrp7ZVlUToy-cdZd6Th5zbhAcGMAsZuvMjoAIWeA5WzxrpvV4BRiprJdg-R_cpsbcVJDbX39E3wdkpjVRvttUFctIyRvZ_TjGn5qOk5Sv-lQdpQlkpvX3QulhcFcpO-Rcv-tDpnj6F9qtMpO19DgnytBtpSl19cGcfU2jIPaQd5cbnSLbwbAUcPUUcF6tUyRDp-VFbkQwxYalm2BeVKl1IGTm40" alt="uml diagram"><h3 id="ボール停止判定">ボール停止判定</h3>
+<p>BallManagerは全ボールの移動状態を確認し、全てのボールが停止した場合にGameStateManagerへ通知する。</p>
+<p>停止判定には速度の閾値や物理エンジンのSleep状態などを利用する。微小な振動や誤差によって停止判定が不安定にならないようにする。</p>
+<hr>
+<h2 id="612-ショット後のルール判定judging">6.12 ショット後のルール判定（Judging）</h2>
+<h3 id="処理概要-10">処理概要</h3>
+<p>ボール停止後にRuleManagerが盤面状況を取得し、ファウル・ポケット・勝敗・ターン継続を判定する。</p>
+<h3 id="実装手順-11">実装手順</h3>
+<ol>
+<li>GameStateManagerがJudging状態に移行する。</li>
+<li>BallManagerから全ボールの状態を取得する。</li>
+<li>RuleManagerがショット結果を確認する。</li>
+<li>ファウル判定を行う。</li>
+<li>ポケットされたボールを確認する。</li>
+<li>9番ボールの勝利条件を確認する。</li>
+<li>勝敗が成立している場合、GameResultへ遷移する。</li>
+<li>勝敗が成立していない場合、ターン継続条件を判定する。</li>
+<li>同じプレイヤーの続行、または相手プレイヤーへの交代を決定する。</li>
+</ol>
+<h3 id="シーケンス図-6">シーケンス図</h3>
+<img src="http://www.plantuml.com/plantuml/svg/XPAnJiCm48PtFyMDxT07e4DLKaIcL55IYTbgJcrKruaSHuArNZgoT021X0GJJ52f0o3nC2xqDP3Tg4u0YS7BVVu_tzdk5v8AMSuPoQcGwJZDAPVWqpd6aaeCAASJ540ByEEWiSUZZDMmrwHHoUhXg4b3HYzGr7WO4EB70NHwu0NGXME1nuoP8ufOPdcEIQjDl00wdPvf1Bem4YKUCf6f3AOudiNJJ4POb4ossYHoGX-biTcX2kUoGGT85N6-qwna1vChXzbuXX8Js-4VV9XoDEmivKrwWXB5FEKun7CvAeN1bXy6SnCGGfc4eztgKQiRhTwrUlgyN7wjLrhTwiMpLagh9G40gAvXBnXCAP_idwzb7d8lQnDa1O9Ul5ZJtMvpjTjSsxGvHIy-R7rTg_yon-QlL4qRM1chvFRrOVjs_pCPkfPgoV_LF25czP4dvdT-0m00" alt="uml diagram"><h3 id="shotresult">ShotResult</h3>
+<p>RuleManagerからGameStateManagerへ返す判定結果。</p>
+<table>
+<thead>
+<tr>
+<th>データ</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IsFoul</td>
+<td>ファウルの有無</td>
+</tr>
+<tr>
+<td>PocketedBalls</td>
+<td>ポケットされたボール一覧</td>
+</tr>
+<tr>
+<td>IsNineBallWin</td>
+<td>9番ボールによる勝利判定</td>
+</tr>
+<tr>
+<td>ContinueTurn</td>
+<td>ターン継続判定</td>
+</tr>
+<tr>
+<td>NextPlayerIndex</td>
+<td>次のプレイヤー</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="613-ターン継続交代turnchange">6.13 ターン継続・交代（TurnChange）</h2>
+<h3 id="同じプレイヤーが続行する場合">同じプレイヤーが続行する場合</h3>
+<ol>
+<li>PlayerManagerの現在のプレイヤーを維持する。</li>
+<li>CueManagerがショット関連データをリセットする。</li>
+<li>CameraManagerが照準可能な視点を設定する。</li>
+<li>UIManagerがターン情報を更新する。</li>
+<li>GameStateManagerがAimingへ遷移する。</li>
+</ol>
+<h3 id="相手プレイヤーに交代する場合">相手プレイヤーに交代する場合</h3>
+<ol>
+<li>GameStateManagerがTurnChange状態に移行する。</li>
+<li>PlayerManagerが現在のプレイヤーを切り替える。</li>
+<li>UIManagerがプレイヤー情報を更新する。</li>
+<li>CueManagerが照準・ショット関連データをリセットする。</li>
+<li>CameraManagerが次のプレイヤー用の視点を設定する。</li>
+<li>GameStateManagerがAimingへ遷移する。</li>
+</ol>
+<h3 id="フロー図-5">フロー図</h3>
+<img src="http://www.plantuml.com/plantuml/svg/VP2zIiHG48NxUOefarT82bTIo1QAk4Qm7CXiza9oTxbtWbYQsmg2XU9FkOM5Wg2a4dsOooQl8Obco-q6ldE-0pEnGaQgie3X051p37pzuzsNTnzTyz0rZtiXoe8r1kTiGq14ZBgRxytpYtVtthtwUktTkY_KjrtprbvVnS25PGoEbl_nuu8ksHoIffmD9WlIEPzMHWTXlCFNFdssT-yniCxK721AAXuL9snPaefxGPHGoOP6D6FPLwNI-PdYYu6dqv6bgunaM4wd0pgWacT2iXN_LMC0AyiLJ5Xd_Mz-0G00" alt="uml diagram"><hr>
+<h2 id="614-cpuの思考処理">6.14 CPUの思考処理</h2>
+<h3 id="処理概要-11">処理概要</h3>
+<p>CPUControllerが盤面情報を取得し、ショット方向・撞点・パワーを決定する。HumanとCPUでショット情報の決定方法は異なるが、ショット実行後の処理は共通化する。</p>
+<h3 id="実装手順-12">実装手順</h3>
+<ol>
+<li>PlayerManagerから現在のプレイヤーを取得する。</li>
+<li>現在のプレイヤーがCPUであることを確認する。</li>
+<li>CPUControllerのThinkを呼び出す。</li>
+<li>BallManagerからボールの位置・状態を取得する。</li>
+<li>RuleManagerからルール状況を取得する。</li>
+<li>ターゲットボールを選択する。</li>
+<li>ショット方向を計算する。</li>
+<li>撞点を決定する。</li>
+<li>ショットパワーを決定する。</li>
+<li>ShotDataを生成する。</li>
+<li>CueManagerにショット情報を渡す。</li>
+<li>CueManagerがショットを実行する。</li>
+<li>GameStateManagerがBallMovingへ遷移する。</li>
+</ol>
+<h3 id="フロー図-6">フロー図</h3>
+<img src="http://www.plantuml.com/plantuml/svg/LP3BQi9058RtynIpJ5x1B2fD2zq8GkkYow6E6Xed9PcKRfE386xKKhJ5rbwmwA9OseqHnJxCwIJDMnIluExmVVpd7Fwi9vah_QfDLWCXcQIvK8yZ3CO8NOGF30S80uIvQdRKeciGOfMePkOB1pgL5IweTiuzdL1AQSRC5qn7IDUnRUxIiuebBZNTMBkaDqYVtcAegPUlxQgLmF07OOxXDm8WrDCWYXlzdPiW3DSYxanLg_qtgYVZRJI-xIVXT0yXj14-4UPxzBJYo2CcMNBt7DTR6sZwFCS4AtCNWoYENZ5us9ZZ6txXIxvCxVu_PBQTSwujKSOWIeD9CfmPXDiUfzg9NsL2tzxVBwtshXezrUp-pkuDmaNHAX7YIUUAPBaeBcl_1m00" alt="uml diagram"><h3 id="cpuとhumanの処理分離">CPUとHumanの処理分離</h3>
+<p>HumanとCPUの違いは、ショット情報を決定する過程である。</p>
+<ul>
+<li>Human：InputManagerからの入力を使用する。</li>
+<li>CPU：CPUControllerによる思考結果を使用する。</li>
+</ul>
+<p>両者とも最終的にShotDataを生成し、CueManagerに渡す。これによりショット実行処理と物理演算を共通化する。</p>
+<hr>
+<h2 id="615-ゲーム終了リザルト">6.15 ゲーム終了・リザルト</h2>
+<h3 id="処理概要-12">処理概要</h3>
+<p>RuleManagerから勝敗結果を受け取ったらゲーム終了状態に移行し、勝敗を表示する。リザルト画面でリマッチまたはタイトルへの戻りを選択する。</p>
+<h3 id="実装手順-13">実装手順</h3>
+<ol>
+<li>RuleManagerから勝者情報を受け取る。</li>
+<li>GameStateManagerがGameResultへ遷移する。</li>
+<li>PlayerManagerで勝利数を更新する（必要に応じて）。</li>
+<li>UIManagerが勝敗表示を行う。</li>
+<li>GameStateManagerがResultMenuへ遷移する。</li>
+<li>UIManagerがリマッチ・タイトル選択画面を表示する。</li>
+<li>InputManagerが選択入力を取得する。</li>
+<li>Rematchの場合、ゲームをリセットし設定画面またはゲーム開始フローに戻る。</li>
+<li>Titleの場合、ゲームをリセットしタイトル画面へ戻る。</li>
+</ol>
+<h3 id="シーケンス図-7">シーケンス図</h3>
+<img src="http://www.plantuml.com/plantuml/svg/ZP8zQyCm48Rt-nKtMaFfdY6aT30Q3CQgwNpOXosG5METAVdtGL4JotXeLptlru4kGMYHTN90dLmNh1tTU86P5h6TdSaBbZIn4HAkoDF02rB0qbGxJR9bWdhFMvsnLk-OzlCg6TOLG6agV3l76ZpXvqX-I1EAEARXi3fHJr4TDHzz_srzyNfiDPxGZDUVpR31OsnILEpNOyB62WMGBeq27KCQdaYw4T_noufZq5d1Pamt0f2JfmCG4NTx6WuiSMwXZZ0VQrZ4-Y4eO1Vuj_Y_SQ-p7hQ_gXuY1UnxkB3lup-v0m00" alt="uml diagram"><hr>
+<h1 id="7-カメラ制御">7. カメラ制御</h1>
+<h2 id="71-カメラモード一覧">7.1 カメラモード一覧</h2>
+<table>
+<thead>
+<tr>
+<th>モード</th>
+<th>内容</th>
+<th>主な用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Top View</td>
+<td>テーブル上方から俯瞰</td>
+<td>盤面全体の確認</td>
+</tr>
+<tr>
+<td>Aiming View</td>
+<td>手球後方から照準</td>
+<td>ショット方向の調整</td>
+</tr>
+<tr>
+<td>Orbit View</td>
+<td>テーブルを中心に旋回</td>
+<td>盤面を様々な角度から観察</td>
+</tr>
+<tr>
+<td>Free View</td>
+<td>自由移動・自由回転</td>
+<td>任意視点での観察</td>
+</tr>
+</tbody>
+</table>
+<h2 id="72-カメラ制御の基本方針">7.2 カメラ制御の基本方針</h2>
+<p>カメラの状態はGameStateとは独立してCameraManagerが管理する。</p>
+<p>GameStateManagerはゲーム状態に応じてカメラの初期モードや制限を設定するが、カメラの位置・角度・移動・回転などの実際の制御はCameraManagerが行う。</p>
+<h2 id="73-カメラ切り替えフロー">7.3 カメラ切り替えフロー</h2>
+<img src="http://www.plantuml.com/plantuml/svg/SoWkIImgAStDuG8pkBYi7ZUjVjoyy77pogSTxO-RkfxDtl-uiUDfwzAdNREjkQmyymfAItmJynBJKuiUD_P0n9_sJtkwRxerbvLpOcvgKI9SUiVBXbdFvo-rvkBAJ5FG2CalK0ZBJ2strrGeoKZDKz28J2tMv59GK52mWaczMB7swRfPrbofESMf82sEcRcPUUcuT279eclqBqhABC6b3o69h4r1mwqeDHKi35K7vyELvQLafY47qPEzlS_thdlSlFl5yabFTorxDdlBisaRh572SDlJVGjVJkj-khpRcekhk2I_WCiXDIy55E00" alt="uml diagram"><h2 id="74-カメラモードごとの制御">7.4 カメラモードごとの制御</h2>
+<h3 id="top-view">Top View</h3>
+<ul>
+<li>テーブル全体を画面に収める。</li>
+<li>テーブルの中心または指定位置を注視する。</li>
+<li>カメラ位置はテーブル上方に設定する。</li>
+<li>盤面の状況確認に使用する。</li>
+</ul>
+<h3 id="aiming-view">Aiming View</h3>
+<ul>
+<li>手球の後方にカメラを配置する。</li>
+<li>ショット方向を基準にカメラを向ける。</li>
+<li>照準調整に合わせて視点を更新する。</li>
+<li>キュー・手球・ターゲットの位置関係を確認しやすくする。</li>
+</ul>
+<h3 id="orbit-view">Orbit View</h3>
+<ul>
+<li>テーブル中心または指定対象を注視する。</li>
+<li>テーブルの周囲を旋回する。</li>
+<li>水平・垂直方向の旋回角度を管理する。</li>
+<li>必要に応じてテーブルとの距離を調整する。</li>
+</ul>
+<h3 id="free-view">Free View</h3>
+<ul>
+<li>カメラを自由に移動させる。</li>
+<li>カメラを自由に回転させる。</li>
+<li>テーブルやボールなどの対象を自由に観察する。</li>
+<li>移動速度・回転速度・移動制限を設定する。</li>
+</ul>
+<hr>
+<h1 id="8-入力制御">8. 入力制御</h1>
+<h2 id="81-inputmanagerの役割">8.1 InputManagerの役割</h2>
+<p>InputManagerは入力を取得し、現在のゲーム状態に応じて適切なクラスに入力を渡す。</p>
+<p>入力処理を各Managerに直接記述するのではなく、InputManagerを経由することで、操作方法の変更やデバイス追加を容易にする。</p>
+<h2 id="82-入力の振り分け">8.2 入力の振り分け</h2>
+<table>
+<thead>
+<tr>
+<th>入力内容</th>
+<th>処理先</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>メニュー操作</td>
+<td>UIManager</td>
+</tr>
+<tr>
+<td>照準操作</td>
+<td>CueManager</td>
+</tr>
+<tr>
+<td>撞点操作</td>
+<td>CueManager</td>
+</tr>
+<tr>
+<td>パワー操作</td>
+<td>CueManager</td>
+</tr>
+<tr>
+<td>カメラ切り替え</td>
+<td>CameraManager</td>
+</tr>
+<tr>
+<td>カメラ移動・回転</td>
+<td>CameraManager</td>
+</tr>
+<tr>
+<td>ショット確定</td>
+<td>GameStateManager / CueManager</td>
+</tr>
+<tr>
+<td>ポーズ</td>
+<td>GameStateManager / UIManager</td>
+</tr>
+</tbody>
+</table>
+<h2 id="83-入力処理フロー">8.3 入力処理フロー</h2>
+<img src="http://www.plantuml.com/plantuml/svg/SoWkIImgAStDuG8pkBYidhOkVTer-sd_jAVxfbjpSMMcAMWyRbxukBdxSVFInyrx8DBscWeb6Qbv2XgHgSMQN0eA2WfMePw-YNc9wQb5Znjtl6oOzNp-Kckkr9pYLB01JQl1Pgp4gTivCJUrA16t2SzRbp_RDGstzj9Kt7gVJPhtl6adUNeVDqzytBmUdx_nQs_Q_hXv-UFcviVD7SyNxNgwRXPESzmJSrE3In9Bi9cMbvAPniLLN99VmEMGcfS2YYu0" alt="uml diagram"><hr>
+<h1 id="9-manageractor間の参照とポインター管理">9. Manager・Actor間の参照とポインター管理</h1>
+<h2 id="91-基本方針">9.1 基本方針</h2>
+<p>Managerは担当するゲームオブジェクトを管理する。GameStateManagerは各Managerをまとめて管理し、ゲーム進行を制御する。</p>
+<p>各クラスが必要なオブジェクトを参照する場合、所有関係と参照関係を明確にする。</p>
+<h3 id="所有関係">所有関係</h3>
+<p>生成・破棄の責任を持つクラスがオブジェクトを所有する。</p>
+<h3 id="参照関係">参照関係</h3>
+<p>他のクラスのオブジェクトを使用するための参照であり、基本的に生成・破棄の責任は持たない。</p>
+<h2 id="92-推奨保持関係">9.2 推奨保持関係</h2>
+<table>
+<thead>
+<tr>
+<th>保持元</th>
+<th>保持対象</th>
+<th>関係</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GameStateManager</td>
+<td>各Manager</td>
+<td>管理・所有</td>
+</tr>
+<tr>
+<td>PlayerManager</td>
+<td>Player</td>
+<td>所有</td>
+</tr>
+<tr>
+<td>BallManager</td>
+<td>BallActor</td>
+<td>所有・管理</td>
+</tr>
+<tr>
+<td>CueManager</td>
+<td>CueActor</td>
+<td>所有・管理</td>
+</tr>
+<tr>
+<td>CameraManager</td>
+<td>CameraActor</td>
+<td>所有・管理</td>
+</tr>
+<tr>
+<td>TableManager</td>
+<td>TableActor</td>
+<td>所有・管理</td>
+</tr>
+<tr>
+<td>TableManager</td>
+<td>PocketActor</td>
+<td>所有・管理</td>
+</tr>
+</tbody>
+</table>
+<h2 id="93-manager間の依存関係">9.3 Manager間の依存関係</h2>
+<img src="http://www.plantuml.com/plantuml/svg/XPF1Ji9048Rl-nJx0l0070mH4yF1X8Wym1etGjosPDaUk4adDGenc6ZW02HYC4ZgXOiUH7sOeMtw5gP0j0srN7V_R-R_PsVp3SMaCZL16XSrlSuaqwYewLmrwvmQKbKDGWwPnikAANx4T7RE9SrazcX9i2QNcvDaoJuJ8bLGC7dwFTEuPAcIebutLQgYKaozFZP5keaJThf3KIXL2eQkf244buJyfQBPR6mAD4Uzcuv_1swtvtxr4JxGUaUO8W32TT2Q-Gyl968eWKSO8YmG7B_zvjcTTQ4j9lOuAwgFy8hM1662iF30TX_d6pPQFsIZULVerQfX3y493SC8hVdQiDkrV7jAOl4JBFk3IJ1wYlNSHg89mgREEkKEAZBg72rN3NN050ikMyllCObknhROkxzTVWvT-zbj3nAaqSKB_LWEmXXXzX_mksGqHol5ZOhakNuMVgqV" alt="uml diagram"><h2 id="94-ポインター設計時の注意">9.4 ポインター設計時の注意</h2>
+<ul>
+<li>Manager同士で相互に所有しない。</li>
+<li>依存関係が循環しないようにする。</li>
+<li>所有権を持つクラスを明確にする。</li>
+<li>参照先が破棄された後にアクセスしないようにする。</li>
+<li>Manager間で必要な情報だけを渡す。</li>
+<li>GameStateManagerに全てのゲームロジックを集約しない。</li>
+<li>Actorの状態更新はActor自身またはComponentが担当する。</li>
+</ul>
+<hr>
+<h1 id="10-ゲームのメインループ">10. ゲームのメインループ</h1>
+<h2 id="101-main-update">10.1 Main Update</h2>
+<p>ゲーム中は毎フレーム、入力・ゲーム状態・カメラ・UIなどを更新する。</p>
+<img src="http://www.plantuml.com/plantuml/svg/PT9HIy9G50Vmz_ifzgXVORvOFeI149aVuE8kSx3TZUqkdxURERG72rgKMbYYWQH1KMII7-Psx_mOeJdJV3jmVfm3vt_I3e4sSGqTB0e0v2osN9A36Ah8bWgM0WbA0NaF6YXF847_Ey0fQwHOaX8haGH5w20fiQCP6bQJG98aIOugVJ4EHVDLXC-f9SWQ5YoI0rF398y8-SFYuZRoFpRnWLb6zYPZz9pH4QEJJPalcUQwyjyPxJDA6Gtuy6xMEOlXBjJrd7cyFh35w8JH0VTQuka-QZxCUc6izrr5NQU39GswV7WJeoFNnfaIn2fQRPykt0iFgiolYUQKUK6ivoSxH8whawNczRQul9fr7gFkE4RCQpDl-FqPngPn4jNUHANEl04VVV5fYtdNpA_pQYzgdAO0mifl90386MWW6sw5MSXkfqXC2wGHLkQly0C0" alt="uml diagram"><h2 id="102-状態処理の実装方針">10.2 状態処理の実装方針</h2>
+<p>各状態に入ったときに一度だけ実行する処理と、状態中に毎フレーム実行する処理を分離する。</p>
+<p>例えばAiming状態では、状態開始時にカメラ設定とUI表示を行い、毎フレーム照準方向の更新を行う。</p>
+<table>
+<thead>
+<tr>
+<th>処理タイミング</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>状態開始時</td>
+<td>UI表示、カメラ設定、初期化</td>
+</tr>
+<tr>
+<td>状態中</td>
+<td>入力取得、位置・方向・ゲージ更新</td>
+</tr>
+<tr>
+<td>状態終了時</td>
+<td>入力解除、UI非表示、次状態の準備</td>
+</tr>
+</tbody>
+</table>
+<p>この構成により、状態遷移のたびに同じ初期化処理を繰り返すことを防ぐ。</p>
+<hr>
+<h1 id="11-開発実装順序">11. 開発実装順序</h1>
+<h2 id="phase-1ゲーム基盤">Phase 1：ゲーム基盤</h2>
+<h3 id="実装対象">実装対象</h3>
+<ul>
+<li>GameStateManager</li>
+<li>TableManager</li>
+<li>TableActor</li>
+<li>PocketActor</li>
+<li>BallManager</li>
+<li>BallActor</li>
+</ul>
+<h3 id="実装内容">実装内容</h3>
+<ol>
+<li>ゲーム状態の定義。</li>
+<li>Managerの初期化構造。</li>
+<li>テーブルの生成・配置。</li>
+<li>ポケットの配置。</li>
+<li>ボールの生成。</li>
+<li>ボールの初期配置。</li>
+<li>ボールの物理演算。</li>
+<li>衝突処理。</li>
+<li>ポケット判定。</li>
+<li>全ボール停止判定。</li>
+</ol>
+<h3 id="完了目標">完了目標</h3>
+<p>テーブル上にボールを配置し、物理演算によって動かせる状態にする。</p>
+<hr>
+<h2 id="phase-2ショット機能">Phase 2：ショット機能</h2>
+<h3 id="実装対象-1">実装対象</h3>
+<ul>
+<li>CueManager</li>
+<li>CueActor</li>
+<li>ShotData</li>
+</ul>
+<h3 id="実装内容-1">実装内容</h3>
+<ol>
+<li>キューの生成。</li>
+<li>キューの位置・方向制御。</li>
+<li>照準操作。</li>
+<li>撞点設定。</li>
+<li>パワー設定。</li>
+<li>ShotData生成。</li>
+<li>手球への力の適用。</li>
+<li>ショットアニメーション。</li>
+</ol>
+<h3 id="完了目標-1">完了目標</h3>
+<p>プレイヤーが照準・撞点・パワーを設定し、手球を打てる状態にする。</p>
+<hr>
+<h2 id="phase-3カメラ入力機能">Phase 3：カメラ・入力機能</h2>
+<h3 id="実装対象-2">実装対象</h3>
+<ul>
+<li>CameraManager</li>
+<li>CameraActor</li>
+<li>InputManager</li>
+</ul>
+<h3 id="実装内容-2">実装内容</h3>
+<ol>
+<li>Top View。</li>
+<li>Aiming View。</li>
+<li>Orbit View。</li>
+<li>Free View。</li>
+<li>カメラ切り替え。</li>
+<li>カメラ移動・回転。</li>
+<li>照準入力。</li>
+<li>撞点入力。</li>
+<li>パワー入力。</li>
+<li>UI入力。</li>
+</ol>
+<h3 id="完了目標-2">完了目標</h3>
+<p>4種類のカメラを切り替え、各モードで必要な操作が行える状態にする。</p>
+<hr>
+<h2 id="phase-4ゲーム進行">Phase 4：ゲーム進行</h2>
+<h3 id="実装対象-3">実装対象</h3>
+<ul>
+<li>GameStateManager</li>
+<li>PlayerManager</li>
+<li>Player</li>
+</ul>
+<h3 id="実装内容-3">実装内容</h3>
+<ol>
+<li>タイトル画面。</li>
+<li>設定画面。</li>
+<li>プレイヤー設定。</li>
+<li>先攻決定。</li>
+<li>Banking。</li>
+<li>ブレイクショット。</li>
+<li>ターン開始。</li>
+<li>ショット開始。</li>
+<li>ショット終了。</li>
+<li>ターン継続・交代。</li>
+</ol>
+<h3 id="完了目標-3">完了目標</h3>
+<p>ゲーム開始からブレイクショット、通常ターンのショット、ターン交代までの進行を実現する。</p>
+<hr>
+<h2 id="phase-5ルール判定">Phase 5：ルール判定</h2>
+<h3 id="実装対象-4">実装対象</h3>
+<ul>
+<li>RuleManager</li>
+<li>ShotResult</li>
+</ul>
+<h3 id="実装内容-4">実装内容</h3>
+<ol>
+<li>ショット結果の取得。</li>
+<li>ファウル判定。</li>
+<li>ポケットされたボールの取得。</li>
+<li>9番ボールの勝利判定。</li>
+<li>ターン継続判定。</li>
+<li>ターン交代判定。</li>
+<li>勝敗結果の返却。</li>
+</ol>
+<h3 id="完了目標-4">完了目標</h3>
+<p>ショット結果に応じてゲームの継続・ターン交代・勝敗確定が行える状態にする。</p>
+<hr>
+<h2 id="phase-6uiゲーム完成">Phase 6：UI・ゲーム完成</h2>
+<h3 id="実装対象-5">実装対象</h3>
+<ul>
+<li>UIManager</li>
+<li>GameStateManager</li>
+<li>PlayerManager</li>
+</ul>
+<h3 id="実装内容-5">実装内容</h3>
+<ol>
+<li>タイトル画面。</li>
+<li>設定画面。</li>
+<li>プレイヤー表示。</li>
+<li>ターン表示。</li>
+<li>照準UI。</li>
+<li>撞点UI。</li>
+<li>パワーゲージ。</li>
+<li>勝敗表示。</li>
+<li>リザルト画面。</li>
+<li>リマッチ。</li>
+<li>タイトルへの戻り。</li>
+<li>ゲームリセット。</li>
+</ol>
+<h3 id="完了目標-5">完了目標</h3>
+<p>ゲームの開始・設定・対戦・勝敗表示・リマッチ・タイトルへの戻りまで一通り動作する状態にする。</p>
+<hr>
+<h2 id="phase-7cpu機能">Phase 7：CPU機能</h2>
+<h3 id="実装対象-6">実装対象</h3>
+<ul>
+<li>CPUController</li>
+<li>PlayerManager</li>
+<li>CueManager</li>
+<li>BallManager</li>
+<li>RuleManager</li>
+</ul>
+<h3 id="実装内容-6">実装内容</h3>
+<ol>
+<li>CPUのターン判定。</li>
+<li>盤面情報の取得。</li>
+<li>ターゲット選択。</li>
+<li>ショット方向計算。</li>
+<li>撞点計算。</li>
+<li>パワー計算。</li>
+<li>ShotData生成。</li>
+<li>CueManagerへのショット依頼。</li>
+</ol>
+<h3 id="完了目標-6">完了目標</h3>
+<p>CPUが盤面を確認し、ショットを決定して実行できる状態にする。</p>
+<hr>
+<h1 id="12-実装時の注意点">12. 実装時の注意点</h1>
+<h2 id="121-gamestatemanagerの肥大化防止">12.1 GameStateManagerの肥大化防止</h2>
+<p>GameStateManagerはゲームの進行を管理するクラスであり、物理演算・照準計算・カメラ移動・UIの詳細処理を直接実装しない。</p>
+<p>各Managerに処理を委譲し、GameStateManagerは処理結果を受け取って状態遷移を決定する。</p>
+<h2 id="122-managerとactorの責務分離">12.2 ManagerとActorの責務分離</h2>
+<p>Managerは複数のオブジェクトを管理する。</p>
+<p>Actorは個々のオブジェクトの状態や動作を管理する。</p>
+<p>例：</p>
+<ul>
+<li>BallManager：全ボールの管理、停止判定</li>
+<li>BallActor：個々のボールの位置・速度・動作</li>
+<li>CueManager：照準・ショット管理</li>
+<li>CueActor：キュー本体の動作</li>
+</ul>
+<h2 id="123-ゲーム状態とカメラ状態の分離">12.3 ゲーム状態とカメラ状態の分離</h2>
+<p>ゲーム状態はゲーム進行を管理する。</p>
+<p>カメラ状態はカメラの視点・操作を管理する。</p>
+<p>BallMoving状態中でもカメラモードは自由に変更できるようにするなど、ゲーム状態にカメラ状態を直接結びつけすぎない構成とする。</p>
+<h2 id="124-humanとcpuの共通化">12.4 HumanとCPUの共通化</h2>
+<p>HumanとCPUはショット情報の生成方法を分離する。</p>
+<p>Humanは入力からShotDataを生成し、CPUは思考処理からShotDataを生成する。</p>
+<p>生成されたShotDataは共通のCueManagerに渡し、ショット実行と物理演算は共通処理とする。</p>
+<h2 id="125-物理演算の分離">12.5 物理演算の分離</h2>
+<p>ボールの衝突・摩擦・速度更新などは、物理エンジンまたはPhysicsComponentに委譲する。</p>
+<p>BallManagerは物理演算を全て自作するクラスではなく、ボール群の管理・状態監視・ゲーム進行への通知を担当する。</p>
+<h2 id="126-状態開始状態中状態終了の分離">12.6 状態開始・状態中・状態終了の分離</h2>
+<p>各GameStateに対して、以下の処理を明確にする。</p>
+<ul>
+<li>Enter：状態開始時の初期化</li>
+<li>Update：状態中の継続処理</li>
+<li>Exit：状態終了時の後処理</li>
+</ul>
+<p>この3つを分離することで、UIの重複表示、カメラの再設定、入力の残留などを防止する。</p>
+<hr>
+<h1 id="13-最終設計まとめ">13. 最終設計まとめ</h1>
+<p>本ゲームはGameStateManagerを中心にゲーム進行を管理し、各Managerが専門処理を行う構成とする。</p>
+<p>各Actorは個々のゲームオブジェクトの状態・動作を担当し、Managerがそれらをまとめて管理する。</p>
+<p>ゲーム進行はGameStateによって制御し、各状態に応じて入力・照準・撞点・パワー・ショット・物理演算・ルール判定などの処理を行う。</p>
+<p>また、カメラ状態はゲーム状態と独立して管理し、HumanとCPUのショット情報生成を分離することで、共通のショット実行処理を使用する。</p>
+<p>これらの設計方針により、ゲームの機能ごとの責務を明確にし、今後の機能追加や仕様変更に対応しやすい構造を目指す。</p>
+<hr>
+<h2 id="14-実装時の優先事項">14. 実装時の優先事項</h2>
+<p>開発を進める際は、以下の順序を基本とする。</p>
+<ol>
+<li>クラス構成・責務の確定</li>
+<li>Manager・Actorの生成と参照関係の構築</li>
+<li>テーブル・ボールの配置と物理演算</li>
+<li>キュー操作とショット実行</li>
+<li>カメラと入力制御</li>
+<li>GameStateによるゲーム進行</li>
+<li>ターン管理</li>
+<li>ルール判定</li>
+<li>UIの実装</li>
+<li>CPUの実装</li>
+<li>全体の動作確認・調整</li>
+</ol>
+<p>まずはボールを配置してショットを実行し、全ボール停止まで確認できる最小構成を実装する。その後、ゲーム進行・ルール・UI・CPUを段階的に追加することで、各機能の動作を確認しながら開発を進める。</p>
+
+</body>
+</html>
