@@ -5,228 +5,6 @@
 <meta http-equiv="Content-type" content="text/html;charset=UTF-8">
 
 <style>
-/* https://github.com/microsoft/vscode/blob/master/extensions/markdown-language-features/media/markdown.css */
-/*---------------------------------------------------------------------------------------------
- *  Copyright (c) Microsoft Corporation. All rights reserved.
- *  Licensed under the MIT License. See License.txt in the project root for license information.
- *--------------------------------------------------------------------------------------------*/
-
-body {
-	font-family: var(--vscode-markdown-font-family, -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif);
-	font-size: var(--vscode-markdown-font-size, 14px);
-	padding: 0 26px;
-	line-height: var(--vscode-markdown-line-height, 22px);
-	word-wrap: break-word;
-}
-
-#code-csp-warning {
-	position: fixed;
-	top: 0;
-	right: 0;
-	color: white;
-	margin: 16px;
-	text-align: center;
-	font-size: 12px;
-	font-family: sans-serif;
-	background-color:#444444;
-	cursor: pointer;
-	padding: 6px;
-	box-shadow: 1px 1px 1px rgba(0,0,0,.25);
-}
-
-#code-csp-warning:hover {
-	text-decoration: none;
-	background-color:#007acc;
-	box-shadow: 2px 2px 2px rgba(0,0,0,.25);
-}
-
-body.scrollBeyondLastLine {
-	margin-bottom: calc(100vh - 22px);
-}
-
-body.showEditorSelection .code-line {
-	position: relative;
-}
-
-body.showEditorSelection .code-active-line:before,
-body.showEditorSelection .code-line:hover:before {
-	content: "";
-	display: block;
-	position: absolute;
-	top: 0;
-	left: -12px;
-	height: 100%;
-}
-
-body.showEditorSelection li.code-active-line:before,
-body.showEditorSelection li.code-line:hover:before {
-	left: -30px;
-}
-
-.vscode-light.showEditorSelection .code-active-line:before {
-	border-left: 3px solid rgba(0, 0, 0, 0.15);
-}
-
-.vscode-light.showEditorSelection .code-line:hover:before {
-	border-left: 3px solid rgba(0, 0, 0, 0.40);
-}
-
-.vscode-light.showEditorSelection .code-line .code-line:hover:before {
-	border-left: none;
-}
-
-.vscode-dark.showEditorSelection .code-active-line:before {
-	border-left: 3px solid rgba(255, 255, 255, 0.4);
-}
-
-.vscode-dark.showEditorSelection .code-line:hover:before {
-	border-left: 3px solid rgba(255, 255, 255, 0.60);
-}
-
-.vscode-dark.showEditorSelection .code-line .code-line:hover:before {
-	border-left: none;
-}
-
-.vscode-high-contrast.showEditorSelection .code-active-line:before {
-	border-left: 3px solid rgba(255, 160, 0, 0.7);
-}
-
-.vscode-high-contrast.showEditorSelection .code-line:hover:before {
-	border-left: 3px solid rgba(255, 160, 0, 1);
-}
-
-.vscode-high-contrast.showEditorSelection .code-line .code-line:hover:before {
-	border-left: none;
-}
-
-img {
-	max-width: 100%;
-	max-height: 100%;
-}
-
-a {
-	text-decoration: none;
-}
-
-a:hover {
-	text-decoration: underline;
-}
-
-a:focus,
-input:focus,
-select:focus,
-textarea:focus {
-	outline: 1px solid -webkit-focus-ring-color;
-	outline-offset: -1px;
-}
-
-hr {
-	border: 0;
-	height: 2px;
-	border-bottom: 2px solid;
-}
-
-h1 {
-	padding-bottom: 0.3em;
-	line-height: 1.2;
-	border-bottom-width: 1px;
-	border-bottom-style: solid;
-}
-
-h1, h2, h3 {
-	font-weight: normal;
-}
-
-table {
-	border-collapse: collapse;
-}
-
-table > thead > tr > th {
-	text-align: left;
-	border-bottom: 1px solid;
-}
-
-table > thead > tr > th,
-table > thead > tr > td,
-table > tbody > tr > th,
-table > tbody > tr > td {
-	padding: 5px 10px;
-}
-
-table > tbody > tr + tr > td {
-	border-top: 1px solid;
-}
-
-blockquote {
-	margin: 0 7px 0 5px;
-	padding: 0 16px 0 10px;
-	border-left-width: 5px;
-	border-left-style: solid;
-}
-
-code {
-	font-family: Menlo, Monaco, Consolas, "Droid Sans Mono", "Courier New", monospace, "Droid Sans Fallback";
-	font-size: 1em;
-	line-height: 1.357em;
-}
-
-body.wordWrap pre {
-	white-space: pre-wrap;
-}
-
-pre:not(.hljs),
-pre.hljs code > div {
-	padding: 16px;
-	border-radius: 3px;
-	overflow: auto;
-}
-
-pre code {
-	color: var(--vscode-editor-foreground);
-	tab-size: 4;
-}
-
-/** Theming */
-
-.vscode-light pre {
-	background-color: rgba(220, 220, 220, 0.4);
-}
-
-.vscode-dark pre {
-	background-color: rgba(10, 10, 10, 0.4);
-}
-
-.vscode-high-contrast pre {
-	background-color: rgb(0, 0, 0);
-}
-
-.vscode-high-contrast h1 {
-	border-color: rgb(0, 0, 0);
-}
-
-.vscode-light table > thead > tr > th {
-	border-color: rgba(0, 0, 0, 0.69);
-}
-
-.vscode-dark table > thead > tr > th {
-	border-color: rgba(255, 255, 255, 0.69);
-}
-
-.vscode-light h1,
-.vscode-light hr,
-.vscode-light table > tbody > tr + tr > td {
-	border-color: rgba(0, 0, 0, 0.18);
-}
-
-.vscode-dark h1,
-.vscode-dark hr,
-.vscode-dark table > tbody > tr + tr > td {
-	border-color: rgba(255, 255, 255, 0.18);
-}
-
-</style>
-
-<style>
 pre code.hljs {
   display: block;
   overflow-x: auto;
@@ -345,58 +123,6 @@ code.hljs {
   /* purposely ignored */
   
 }
-</style>
-
-<style>
-/*
- * Markdown PDF CSS
- */
-
- body {
-	font-family: -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif, "Meiryo";
-	padding: 0 12px;
-}
-
-pre {
-	background-color: #f8f8f8;
-	border: 1px solid #cccccc;
-	border-radius: 3px;
-	overflow-x: auto;
-	white-space: pre-wrap;
-	overflow-wrap: break-word;
-}
-
-pre:not(.hljs) {
-	padding: 23px;
-	line-height: 19px;
-}
-
-blockquote {
-	background: rgba(127, 127, 127, 0.1);
-	border-color: rgba(0, 122, 204, 0.5);
-}
-
-.emoji {
-	height: 1.4em;
-}
-
-code {
-	font-size: 14px;
-	line-height: 19px;
-}
-
-/* for inline code */
-:not(pre):not(.hljs) > code {
-	color: #C9AE75; /* Change the old color so it seems less like an error */
-	font-size: inherit;
-}
-
-/* Page Break : use <div class="page"/> or <div class="page"></div> to insert page break
--------------------------------------------------------- */
-.page {
-	page-break-after: always;
-}
-
 </style>
 <link rel="stylesheet" href="file://c:\Users\ISE\Desktop\ビリヤード\style.css" type="text/css">
 <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
@@ -554,7 +280,7 @@ code {
 <p>PublicメソッドはPascalCase、PrivateメソッドはcamelCaseとする。</p>
 <pre class="hljs"><code><div><span class="hljs-keyword">public</span>:
     <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">Initialize</span><span class="hljs-params">()</span></span>;
-    <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">Update</span><span class="hljs-params">(<span class="hljs-type">float</span> deltaTime)</span></span>;
+    <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">Update</span><span class="hljs-params">(<span class="hljs-type">float</span> delta_time)</span></span>;
     <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">SetShotPower</span><span class="hljs-params">(<span class="hljs-type">float</span> shotPower)</span></span>;
 
 <span class="hljs-keyword">private</span>:
@@ -580,7 +306,7 @@ code {
 <td>ゲーム全体State管理</td>
 </tr>
 <tr>
-<td>GameStateBase</td>
+<td>GameState</td>
 <td>Base</td>
 <td>State共通インターフェース</td>
 </tr>
@@ -752,37 +478,40 @@ code {
 direction TB
 
 class GameStateManager {
-    - GameStateBase* m_current_state
+    - vector<GameState*> m_current_state
+    - UIManager* m_ui_manager
+    - InputManager* m_input_manager
     + Initialize()
-    + Update(deltaTime)
-    + ChangeState(stateType)
+    + Update(delta_time)
+    + ChangeState(state_type)
+    + PushState(state_type)
+    + PopState(state_type)
     + GetCurrentState()
-    - setCurrentState(stateType)
+    - setCurrentState(state_type)
 }
 
-class GameStateBase {
-    <<abstract>>
+class GameState {
     # GameStateManager* m_state_manager
     # UIManager* m_ui_manager
     # InputManager* m_input_manager
     + Initialize()
-    + Update(deltaTime)
+    + Update(delta_time)
     + HandleInput()
-    + Finalize()
+    + Terminate()
 }
 
 class GameStateTitle {
     + Initialize()
-    + Update(deltaTime)
+    + Update(delta_time)
     + HandleInput()
-    + Finalize()
+    + Terminate()
     - setTitleUI()
 }
 
 class GameStateGameSettings {
     - GameConfig m_game_config
     + Initialize()
-    + Update(deltaTime)
+    + Update(delta_time)
     + HandleInput()
     + GetGameConfig()
     - setPlayerSettings()
@@ -800,13 +529,13 @@ class GameStateNormal {
     - bool m_is_setup_complete
     - bool m_is_shot_executed
     + Initialize()
-    + Update(deltaTime)
+    + Update(delta_time)
     + HandleInput()
     + StartTurn()
     + StartShotSetup(shotType)
     + ConfirmSetupStep()
     + ExecuteShot()
-    + Finalize()
+    + Terminate()
     - setMode(mode)
     - setShotType(type)
     - setShotSetupConfig(type)
@@ -825,23 +554,23 @@ class GameStateNormal {
 
 class GameStateResult {
     + Initialize()
-    + Update(deltaTime)
+    + Update(delta_time)
     + HandleInput()
     + Rematch()
     + ReturnToTitle()
-    + Finalize()
+    + Terminate()
 }
 
 class GameStateConfig {
     + Initialize()
-    + Update(deltaTime)
+    + Update(delta_time)
     + HandleInput()
     + ApplyConfig()
-    + Finalize()
+    + Terminate()
 }
 
 class GameModeNormal {
-    <<enumeration>>
+    
     TurnStart
     Banking
     BreakShot
@@ -855,14 +584,14 @@ class GameModeNormal {
 }
 
 class ShotType {
-    <<enumeration>>
+    
     Banking
     Break
     Normal
 }
 
 class ShotSetupStep {
-    <<enumeration>>
+    
     CueBallPlacement
     Aiming
     ImpactPoint
@@ -870,18 +599,19 @@ class ShotSetupStep {
     Complete
 }
 
-GameStateBase <|-- GameStateTitle
-GameStateBase <|-- GameStateGameSettings
-GameStateBase <|-- GameStateNormal
-GameStateBase <|-- GameStateResult
-GameStateBase <|-- GameStateConfig
+GameState <|-- GameStateTitle
+GameState <|-- GameStateGameSettings
+GameState <|-- GameStateNormal
+GameState <|-- GameStateResult
+GameState <|-- GameStateConfig
 
-GameStateManager --> GameStateBase : manages current state
-GameStateNormal --> GameModeNormal : controls
-GameStateNormal --> ShotType : selects
-GameStateNormal --> ShotSetupStep : controls setup step
+GameStateManager --> GameState : 現在のStateを制御
+GameStateNormal --> GameModeNormal : 操作
+GameStateNormal --> ShotType : 選択
+GameStateNormal --> ShotSetupStep : ショット設定操作
 
 class PlayerManager {
+    - GameStateManager* m_state_manager
     - Player* m_players
     - Player* m_current_player
     + InitializePlayers()
@@ -902,18 +632,27 @@ class Player {
 }
 
 class BallManager {
-    - BallActor* m_balls
+    - GameStateManager* m_state_manager
+    - vector<BallActor*> m_object_balls
     - BallActor* m_cue_ball
     + InitializeBalls()
     + GetCueBall()
-    + GetBall(ballID)
-    + GetAllBalls()
+    + GetObjectBall(ballID)
+    + GetAllObjectBalls()
     + SetCueBallPosition(position)
     + CanPlaceCueBall(position)
     + AreAllBallsStopped()
     + ResetBalls()
     - setBallPosition()
     - validatePlacement()
+}
+
+class BallActor {
+    - TransformComponent* m_transform
+    - RigitbodyComponent* m_rigitbody
+    - ColliderComponent* m_collider
+    - int m_ball_id
+    - BallType m_ball_type
 }
 
 class CueManager {
@@ -930,51 +669,43 @@ class CueManager {
     - setShotPower()
 }
 
+class CueActor {
+    - TransformComponent* m_transform
+    - RigitbodyComponent* m_rigitbody
+    - ColliderComponent* m_collider
+}
+
 class CameraManager {
-    - CameraActor* m_active_camera
+    - CameraActor* m_camera
     - CameraMode m_camera_mode
     + SetCameraMode(mode)
-    + UpdateCamera(deltaTime)
+    + UpdateCamera(delta_time)
     + SetTarget(actor)
-    + GetActiveCamera()
+    + GetCamera()
     - setCameraTransform()
 }
 
-class InputManager {
-    - HumanInput m_human_input
-    - CPUInputData m_cpu_input
-    - PlayerType m_input_type
-    + Update()
-    + SetInputType(type)
-    + GetAimInput()
-    + GetImpactPointInput()
-    + GetShotPowerInput()
-    + GetCueBallPlacementInput()
-    + GetConfirmInput()
-    + GetCancelInput()
-    + SetCPUInput(inputData)
-    - setHumanInput()
-    - setCPUInput()
-    - setActiveInput()
+class CameraActor {
+    - TransformComponent* m_transform
 }
 
-class HumanInput {
+class InputManager {
+    - GameState* m_game_state
+    + Update()
     + GetAimInput()
     + GetImpactPointInput()
     + GetShotPowerInput()
     + GetCueBallPlacementInput()
     + GetConfirmInput()
     + GetCancelInput()
-    - setKeyboardInput()
-    - setMouseInput()
-    - setControllerInput()
+    + SetCPUInput(input)
 }
 
 class CPUManager {
     - CPUInputData m_cpu_input_data
     - CPUSkill m_cpu_skill
     - CPUDecision m_current_decision
-    + Update(deltaTime)
+    + Update(delta_time)
     + StartCPUTurn()
     + AnalyzeSituation()
     + GenerateShotPlan()
@@ -1004,33 +735,43 @@ class UIManager {
 }
 
 class RuleManager {
-    + JudgeShot(shotData)
+    + JudgeShot(shot_data)
     + CheckFoul()
     + CheckPocketedBalls()
     + CheckWinCondition()
     + CheckTurnContinuation()
     + GetBallInHandPlayer()
     + GetPlacementArea()
-    + CanPlaceCueBall(position)
     - setFoulResult()
     - setTurnDecision()
 }
 
 class TableManager {
     - TableActor* m_table
+    - vector<PocketActor*> m_pockets
     + InitializeTable()
     + GetTable()
     + GetPocketPositions()
     + ResetTable()
 }
 
-class PhysicsManager {
-    + UpdatePhysics(deltaTime)
-    + DetectCollisions()
-    + ResolveCollisions()
-    + CheckTriggers()
-    + AreAllBodiesSleeping()
-    - setCollisionResponse()
+class TableActor {
+    - vector<CushionActor*> m_cushions
+    - TransformComponent* m_transform
+    - RigitbodyComponent* m_rigitbody
+    - ColliderComponent* m_collider
+}
+
+class CushionActor {
+    - TransformComponent* m_transform
+    - RigitbodyComponent* m_rigitbody
+    - ColliderComponent* m_collider
+}
+
+class PocketActor {
+    - TransformComponent* m_transform
+    - RigitbodyComponent* m_rigitbody
+    - ColliderComponent* m_collider
 }
 
 GameStateManager o-- PlayerManager
@@ -1041,7 +782,6 @@ GameStateManager o-- InputManager
 GameStateManager o-- UIManager
 GameStateManager o-- RuleManager
 GameStateManager o-- TableManager
-GameStateManager o-- PhysicsManager
 GameStateManager o-- CPUManager
 
 GameStateNormal --> PlayerManager
@@ -1052,21 +792,25 @@ GameStateNormal --> InputManager
 GameStateNormal --> UIManager
 GameStateNormal --> RuleManager
 GameStateNormal --> TableManager
-GameStateNormal --> PhysicsManager
 GameStateNormal --> CPUManager
 
 PlayerManager o-- Player
-CPUManager --> BallManager : reads board
-CPUManager --> RuleManager : reads legal conditions
-CPUManager --> PlayerManager : checks current player
-CPUManager --> InputManager : sends CPU input
-InputManager --> HumanInput : reads human input
-InputManager --> CPUInputData : reads CPU values
+CPUManager --> BallManager : 盤面情報を得る
+CPUManager --> RuleManager : 合法手か情報を得る
+CPUManager --> PlayerManager : 現在のターン情報を得る
+InputManager --> CPUManager : 入力情報を受け取る
 CueManager --> ShotData
 RuleManager --> ShotResult
-BallManager --> PhysicsManager
-PhysicsManager --> RigidBodyComponent
-PhysicsManager --> ColliderComponent
+BallActor --* BallManager
+BallActor --> TransformComponent
+BallActor --> RigitbodyComponent
+BallActor --> ColliderComponent
+CueActor --* CueManager
+TableActor --* TableManager
+CushionActor --* TableManager
+PocketActor --* TableManager
+
+
 </div></code></pre>
 <hr>
 <h1 id="5-gamestatemanagerstateクラス">5. GameStateManager・Stateクラス</h1>
@@ -1085,7 +829,7 @@ PhysicsManager --> ColliderComponent
 <tbody>
 <tr>
 <td><code>m_current_state</code></td>
-<td><code>GameStateBase*</code></td>
+<td><code>GameState*</code></td>
 <td>現在実行中のState</td>
 </tr>
 </tbody>
@@ -1104,7 +848,7 @@ PhysicsManager --> ColliderComponent
 <td>Manager群を初期化する</td>
 </tr>
 <tr>
-<td><code>Update(deltaTime)</code></td>
+<td><code>Update(delta_time)</code></td>
 <td>現在のStateを更新する</td>
 </tr>
 <tr>
@@ -1133,7 +877,7 @@ PhysicsManager --> ColliderComponent
 </tbody>
 </table>
 <hr>
-<h2 id="52-gamestatebase">5.2 GameStateBase</h2>
+<h2 id="52-gamestate">5.2 GameState</h2>
 <h3 id="責務-1">責務</h3>
 <p>各Stateが共通して実装するインターフェースを定義する。</p>
 <h3 id="フィールド-1">フィールド</h3>
@@ -1177,7 +921,7 @@ PhysicsManager --> ColliderComponent
 <td>State開始時の初期化</td>
 </tr>
 <tr>
-<td><code>Update(deltaTime)</code></td>
+<td><code>Update(delta_time)</code></td>
 <td>Stateの更新</td>
 </tr>
 <tr>
@@ -1185,7 +929,7 @@ PhysicsManager --> ColliderComponent
 <td>入力処理</td>
 </tr>
 <tr>
-<td><code>Finalize()</code></td>
+<td><code>Terminate()</code></td>
 <td>State終了時の処理</td>
 </tr>
 </tbody>
@@ -1209,7 +953,7 @@ PhysicsManager --> ColliderComponent
 <td>タイトル初期化</td>
 </tr>
 <tr>
-<td><code>Update(deltaTime)</code></td>
+<td><code>Update(delta_time)</code></td>
 <td>Public</td>
 <td>画面更新</td>
 </tr>
@@ -1219,7 +963,7 @@ PhysicsManager --> ColliderComponent
 <td>Start / Exit</td>
 </tr>
 <tr>
-<td><code>Finalize()</code></td>
+<td><code>Terminate()</code></td>
 <td>Public</td>
 <td>終了処理</td>
 </tr>
@@ -1264,7 +1008,7 @@ PhysicsManager --> ColliderComponent
 <td>設定画面初期化</td>
 </tr>
 <tr>
-<td><code>Update(deltaTime)</code></td>
+<td><code>Update(delta_time)</code></td>
 <td>Public</td>
 <td>UI更新</td>
 </tr>
@@ -1312,7 +1056,7 @@ PhysicsManager --> ColliderComponent
 <td>結果画面初期化</td>
 </tr>
 <tr>
-<td><code>Update(deltaTime)</code></td>
+<td><code>Update(delta_time)</code></td>
 <td>Public</td>
 <td>演出・画面更新</td>
 </tr>
@@ -1332,7 +1076,7 @@ PhysicsManager --> ColliderComponent
 <td>タイトルに戻る</td>
 </tr>
 <tr>
-<td><code>Finalize()</code></td>
+<td><code>Terminate()</code></td>
 <td>Public</td>
 <td>終了処理</td>
 </tr>
@@ -1355,7 +1099,7 @@ PhysicsManager --> ColliderComponent
 <td>設定画面初期化</td>
 </tr>
 <tr>
-<td><code>Update(deltaTime)</code></td>
+<td><code>Update(delta_time)</code></td>
 <td>Public</td>
 <td>設定画面更新</td>
 </tr>
@@ -1370,7 +1114,7 @@ PhysicsManager --> ColliderComponent
 <td>設定反映</td>
 </tr>
 <tr>
-<td><code>Finalize()</code></td>
+<td><code>Terminate()</code></td>
 <td>Public</td>
 <td>終了処理</td>
 </tr>
@@ -1449,7 +1193,7 @@ PhysicsManager --> ColliderComponent
 <td>本編開始時の初期化</td>
 </tr>
 <tr>
-<td><code>Update(deltaTime)</code></td>
+<td><code>Update(delta_time)</code></td>
 <td>現在のModeに応じて処理を更新</td>
 </tr>
 <tr>
@@ -1473,7 +1217,7 @@ PhysicsManager --> ColliderComponent
 <td>ショットを実行</td>
 </tr>
 <tr>
-<td><code>Finalize()</code></td>
+<td><code>Terminate()</code></td>
 <td>本編終了処理</td>
 </tr>
 </tbody>
@@ -2179,7 +1923,7 @@ Complete         → Shooting
 <td>視点モード切り替え</td>
 </tr>
 <tr>
-<td><code>UpdateCamera(deltaTime)</code></td>
+<td><code>UpdateCamera(delta_time)</code></td>
 <td>カメラ更新</td>
 </tr>
 <tr>
@@ -2396,7 +2140,7 @@ Complete         → Shooting
 </thead>
 <tbody>
 <tr>
-<td><code>UpdatePhysics(deltaTime)</code></td>
+<td><code>UpdatePhysics(delta_time)</code></td>
 <td>物理シミュレーション更新</td>
 </tr>
 <tr>
@@ -2688,7 +2432,7 @@ Complete         → Shooting
 </thead>
 <tbody>
 <tr>
-<td><code>Update(deltaTime)</code></td>
+<td><code>Update(delta_time)</code></td>
 <td>CPU入力更新</td>
 </tr>
 <tr>
@@ -2962,7 +2706,7 @@ Complete         → Shooting
 <td>Actor初期化</td>
 </tr>
 <tr>
-<td><code>Update(deltaTime)</code></td>
+<td><code>Update(delta_time)</code></td>
 <td>Actor更新</td>
 </tr>
 <tr>
@@ -3145,7 +2889,7 @@ Complete         → Shooting
 <td>初期化</td>
 </tr>
 <tr>
-<td><code>Update(deltaTime)</code></td>
+<td><code>Update(delta_time)</code></td>
 <td>Component更新</td>
 </tr>
 <tr>
@@ -4085,7 +3829,7 @@ Complete         → Shooting
 <tbody>
 <tr>
 <td style="text-align:right">1</td>
-<td>GameStateManager / GameStateBase</td>
+<td>GameStateManager / GameState</td>
 <td>State切り替えの基盤</td>
 </tr>
 <tr>
