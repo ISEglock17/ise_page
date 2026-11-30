@@ -1,0 +1,4204 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>クラス設計書_改訂版.md</title>
+<meta http-equiv="Content-type" content="text/html;charset=UTF-8">
+
+<style>
+/* https://github.com/microsoft/vscode/blob/master/extensions/markdown-language-features/media/markdown.css */
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+body {
+	font-family: var(--vscode-markdown-font-family, -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif);
+	font-size: var(--vscode-markdown-font-size, 14px);
+	padding: 0 26px;
+	line-height: var(--vscode-markdown-line-height, 22px);
+	word-wrap: break-word;
+}
+
+#code-csp-warning {
+	position: fixed;
+	top: 0;
+	right: 0;
+	color: white;
+	margin: 16px;
+	text-align: center;
+	font-size: 12px;
+	font-family: sans-serif;
+	background-color:#444444;
+	cursor: pointer;
+	padding: 6px;
+	box-shadow: 1px 1px 1px rgba(0,0,0,.25);
+}
+
+#code-csp-warning:hover {
+	text-decoration: none;
+	background-color:#007acc;
+	box-shadow: 2px 2px 2px rgba(0,0,0,.25);
+}
+
+body.scrollBeyondLastLine {
+	margin-bottom: calc(100vh - 22px);
+}
+
+body.showEditorSelection .code-line {
+	position: relative;
+}
+
+body.showEditorSelection .code-active-line:before,
+body.showEditorSelection .code-line:hover:before {
+	content: "";
+	display: block;
+	position: absolute;
+	top: 0;
+	left: -12px;
+	height: 100%;
+}
+
+body.showEditorSelection li.code-active-line:before,
+body.showEditorSelection li.code-line:hover:before {
+	left: -30px;
+}
+
+.vscode-light.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.15);
+}
+
+.vscode-light.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.40);
+}
+
+.vscode-light.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+.vscode-dark.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.4);
+}
+
+.vscode-dark.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.60);
+}
+
+.vscode-dark.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+.vscode-high-contrast.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 160, 0, 0.7);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 160, 0, 1);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+img {
+	max-width: 100%;
+	max-height: 100%;
+}
+
+a {
+	text-decoration: none;
+}
+
+a:hover {
+	text-decoration: underline;
+}
+
+a:focus,
+input:focus,
+select:focus,
+textarea:focus {
+	outline: 1px solid -webkit-focus-ring-color;
+	outline-offset: -1px;
+}
+
+hr {
+	border: 0;
+	height: 2px;
+	border-bottom: 2px solid;
+}
+
+h1 {
+	padding-bottom: 0.3em;
+	line-height: 1.2;
+	border-bottom-width: 1px;
+	border-bottom-style: solid;
+}
+
+h1, h2, h3 {
+	font-weight: normal;
+}
+
+table {
+	border-collapse: collapse;
+}
+
+table > thead > tr > th {
+	text-align: left;
+	border-bottom: 1px solid;
+}
+
+table > thead > tr > th,
+table > thead > tr > td,
+table > tbody > tr > th,
+table > tbody > tr > td {
+	padding: 5px 10px;
+}
+
+table > tbody > tr + tr > td {
+	border-top: 1px solid;
+}
+
+blockquote {
+	margin: 0 7px 0 5px;
+	padding: 0 16px 0 10px;
+	border-left-width: 5px;
+	border-left-style: solid;
+}
+
+code {
+	font-family: Menlo, Monaco, Consolas, "Droid Sans Mono", "Courier New", monospace, "Droid Sans Fallback";
+	font-size: 1em;
+	line-height: 1.357em;
+}
+
+body.wordWrap pre {
+	white-space: pre-wrap;
+}
+
+pre:not(.hljs),
+pre.hljs code > div {
+	padding: 16px;
+	border-radius: 3px;
+	overflow: auto;
+}
+
+pre code {
+	color: var(--vscode-editor-foreground);
+	tab-size: 4;
+}
+
+/** Theming */
+
+.vscode-light pre {
+	background-color: rgba(220, 220, 220, 0.4);
+}
+
+.vscode-dark pre {
+	background-color: rgba(10, 10, 10, 0.4);
+}
+
+.vscode-high-contrast pre {
+	background-color: rgb(0, 0, 0);
+}
+
+.vscode-high-contrast h1 {
+	border-color: rgb(0, 0, 0);
+}
+
+.vscode-light table > thead > tr > th {
+	border-color: rgba(0, 0, 0, 0.69);
+}
+
+.vscode-dark table > thead > tr > th {
+	border-color: rgba(255, 255, 255, 0.69);
+}
+
+.vscode-light h1,
+.vscode-light hr,
+.vscode-light table > tbody > tr + tr > td {
+	border-color: rgba(0, 0, 0, 0.18);
+}
+
+.vscode-dark h1,
+.vscode-dark hr,
+.vscode-dark table > tbody > tr + tr > td {
+	border-color: rgba(255, 255, 255, 0.18);
+}
+
+</style>
+
+<style>
+pre code.hljs {
+  display: block;
+  overflow-x: auto;
+  padding: 1em
+}
+code.hljs {
+  padding: 3px 5px
+}
+/*!
+  Theme: GitHub Dark
+  Description: Dark theme as seen on github.com
+  Author: github.com
+  Maintainer: @Hirse
+  Updated: 2021-05-15
+
+  Outdated base version: https://github.com/primer/github-syntax-dark
+  Current colors taken from GitHub's CSS
+*/
+.hljs {
+  color: #c9d1d9;
+  background: #0d1117
+}
+.hljs-doctag,
+.hljs-keyword,
+.hljs-meta .hljs-keyword,
+.hljs-template-tag,
+.hljs-template-variable,
+.hljs-type,
+.hljs-variable.language_ {
+  /* prettylights-syntax-keyword */
+  color: #ff7b72
+}
+.hljs-title,
+.hljs-title.class_,
+.hljs-title.class_.inherited__,
+.hljs-title.function_ {
+  /* prettylights-syntax-entity */
+  color: #d2a8ff
+}
+.hljs-attr,
+.hljs-attribute,
+.hljs-literal,
+.hljs-meta,
+.hljs-number,
+.hljs-operator,
+.hljs-variable,
+.hljs-selector-attr,
+.hljs-selector-class,
+.hljs-selector-id {
+  /* prettylights-syntax-constant */
+  color: #79c0ff
+}
+.hljs-regexp,
+.hljs-string,
+.hljs-meta .hljs-string {
+  /* prettylights-syntax-string */
+  color: #a5d6ff
+}
+.hljs-built_in,
+.hljs-symbol {
+  /* prettylights-syntax-variable */
+  color: #ffa657
+}
+.hljs-comment,
+.hljs-code,
+.hljs-formula {
+  /* prettylights-syntax-comment */
+  color: #8b949e
+}
+.hljs-name,
+.hljs-quote,
+.hljs-selector-tag,
+.hljs-selector-pseudo {
+  /* prettylights-syntax-entity-tag */
+  color: #7ee787
+}
+.hljs-subst {
+  /* prettylights-syntax-storage-modifier-import */
+  color: #c9d1d9
+}
+.hljs-section {
+  /* prettylights-syntax-markup-heading */
+  color: #1f6feb;
+  font-weight: bold
+}
+.hljs-bullet {
+  /* prettylights-syntax-markup-list */
+  color: #f2cc60
+}
+.hljs-emphasis {
+  /* prettylights-syntax-markup-italic */
+  color: #c9d1d9;
+  font-style: italic
+}
+.hljs-strong {
+  /* prettylights-syntax-markup-bold */
+  color: #c9d1d9;
+  font-weight: bold
+}
+.hljs-addition {
+  /* prettylights-syntax-markup-inserted */
+  color: #aff5b4;
+  background-color: #033a16
+}
+.hljs-deletion {
+  /* prettylights-syntax-markup-deleted */
+  color: #ffdcd7;
+  background-color: #67060c
+}
+.hljs-char.escape_,
+.hljs-link,
+.hljs-params,
+.hljs-property,
+.hljs-punctuation,
+.hljs-tag {
+  /* purposely ignored */
+  
+}
+</style>
+
+<style>
+/*
+ * Markdown PDF CSS
+ */
+
+ body {
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif, "Meiryo";
+	padding: 0 12px;
+}
+
+pre {
+	background-color: #f8f8f8;
+	border: 1px solid #cccccc;
+	border-radius: 3px;
+	overflow-x: auto;
+	white-space: pre-wrap;
+	overflow-wrap: break-word;
+}
+
+pre:not(.hljs) {
+	padding: 23px;
+	line-height: 19px;
+}
+
+blockquote {
+	background: rgba(127, 127, 127, 0.1);
+	border-color: rgba(0, 122, 204, 0.5);
+}
+
+.emoji {
+	height: 1.4em;
+}
+
+code {
+	font-size: 14px;
+	line-height: 19px;
+}
+
+/* for inline code */
+:not(pre):not(.hljs) > code {
+	color: #C9AE75; /* Change the old color so it seems less like an error */
+	font-size: inherit;
+}
+
+/* Page Break : use <div class="page"/> or <div class="page"></div> to insert page break
+-------------------------------------------------------- */
+.page {
+	page-break-after: always;
+}
+
+</style>
+<link rel="stylesheet" href="file://c:\Users\ISE\Desktop\ビリヤード\style.css" type="text/css">
+<script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+</head>
+<body>
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: document.body.classList.contains('vscode-dark') || document.body.classList.contains('vscode-high-contrast')
+          ? 'dark'
+          : 'default'
+    });
+  </script>
+<h1 id="3dビリヤードゲーム">3Dビリヤードゲーム</h1>
+<h1 id="クラス設計書ゲームフロー実装仕様">クラス設計書・ゲームフロー実装仕様</h1>
+<ul>
+<li>対象ルール：9 Ball</li>
+<li>設計方針：Manager / Actor / Componentによる責務分離</li>
+<li>図形式：Mermaid</li>
+<li>ステータス：Draft</li>
+</ul>
+<hr>
+<h1 id="1-概要">1. 概要</h1>
+<h2 id="11-目的">1.1 目的</h2>
+<p>本資料では、3Dビリヤードゲームの実装におけるクラス構成、各クラスの責務、メンバ変数・メソッド、ゲーム進行フロー、およびクラス間の処理連携を定義する。</p>
+<p>ゲーム全体の進行管理、プレイヤー入力、CPU思考、ボール・キュー制御、物理演算、カメラ、UI、ルール判定を適切に分離し、各クラスの責務が過度に集中しない設計を目指す。</p>
+<h2 id="12-基本仕様">1.2 基本仕様</h2>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ゲーム形式</td>
+<td>3Dビリヤード</td>
+</tr>
+<tr>
+<td>対応ルール</td>
+<td>9 Ball</td>
+</tr>
+<tr>
+<td>プレイヤー数</td>
+<td>2人</td>
+</tr>
+<tr>
+<td>プレイヤー操作</td>
+<td>Human / CPU</td>
+</tr>
+<tr>
+<td>先攻決定</td>
+<td>Player1 / Player2 / Banking</td>
+</tr>
+<tr>
+<td>ショット種別</td>
+<td>Banking / Break / Normal</td>
+</tr>
+<tr>
+<td>カメラ</td>
+<td>Top / Aiming / Orbit / Free</td>
+</tr>
+<tr>
+<td>パワー操作</td>
+<td>Gauge / Analog Stick Motion</td>
+</tr>
+<tr>
+<td>ゲーム終了</td>
+<td>9番ボールの合法的なポケット等、ルールに基づく勝敗確定</td>
+</tr>
+</tbody>
+</table>
+<h2 id="13-設計方針">1.3 設計方針</h2>
+<ol>
+<li>ゲーム全体のState遷移は <code>GameStateManager</code> が管理する。</li>
+<li>各Stateは画面や進行フェーズごとの処理を担当する。</li>
+<li><code>GameStateNormal</code> はゲーム本編の進行を管理するが、各工程の処理を適切に分岐させ、処理を共通化する。</li>
+<li>Banking・Break・NormalShotのショット設定は、同一の設定処理を利用し、必要な工程だけ実行する。</li>
+<li>フリーボールはファウル判定後のゲーム進行に含める。</li>
+<li>CPUはCPUManagerが状況判断・ショット計画・入力生成を行う。</li>
+<li>HumanとCPUは共通のInputManager経路で操作を反映する。</li>
+<li>Actorはゲーム内オブジェクトを表し、Componentによって機能を構成する。</li>
+<li>物理挙動はPhysicsManagerおよび各Componentを通じて管理する。</li>
+<li>ゲーム状態とカメラ状態は独立して管理する。</li>
+</ol>
+<hr>
+<h1 id="2-命名規則">2. 命名規則</h1>
+<h2 id="21-基本ルール">2.1 基本ルール</h2>
+<table>
+<thead>
+<tr>
+<th>対象</th>
+<th>命名規則</th>
+<th>例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>クラス</td>
+<td>PascalCase</td>
+<td><code>GameStateNormal</code></td>
+</tr>
+<tr>
+<td>Struct</td>
+<td>PascalCase</td>
+<td><code>ShotSetupConfig</code></td>
+</tr>
+<tr>
+<td>Enum</td>
+<td>PascalCase</td>
+<td><code>ShotSetupStep</code></td>
+</tr>
+<tr>
+<td>Enum値</td>
+<td>PascalCase</td>
+<td><code>ImpactPoint</code></td>
+</tr>
+<tr>
+<td>メンバ変数</td>
+<td><code>m_</code> + snake_case</td>
+<td><code>m_current_state</code></td>
+</tr>
+<tr>
+<td>Publicメソッド</td>
+<td>PascalCase</td>
+<td><code>SetShotPower()</code></td>
+</tr>
+<tr>
+<td>Privateメソッド</td>
+<td>camelCase</td>
+<td><code>setShotPower()</code></td>
+</tr>
+<tr>
+<td>引数</td>
+<td>camelCase</td>
+<td><code>shotPower</code></td>
+</tr>
+<tr>
+<td>ローカル変数</td>
+<td>camelCase</td>
+<td><code>currentPlayer</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="22-メンバ変数">2.2 メンバ変数</h2>
+<p>全クラスのメンバ変数は原則として <code>m_xxx_xxx</code> 形式とする。</p>
+<pre class="hljs"><code><div><span class="hljs-keyword">private</span>:
+    GameModeNormal m_current_mode;
+    ShotType m_current_shot_type;
+    ShotSetupStep m_current_setup_step;
+    ShotData m_current_shot_data;
+</div></code></pre>
+<h2 id="23-メソッド">2.3 メソッド</h2>
+<p>PublicメソッドはPascalCase、PrivateメソッドはcamelCaseとする。</p>
+<pre class="hljs"><code><div><span class="hljs-keyword">public</span>:
+    <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">Initialize</span><span class="hljs-params">()</span></span>;
+    <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">Update</span><span class="hljs-params">(<span class="hljs-type">float</span> deltaTime)</span></span>;
+    <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">SetShotPower</span><span class="hljs-params">(<span class="hljs-type">float</span> shotPower)</span></span>;
+
+<span class="hljs-keyword">private</span>:
+    <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">setShotPower</span><span class="hljs-params">()</span></span>;
+    <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">updateShotSetup</span><span class="hljs-params">()</span></span>;
+    <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">advanceSetupStep</span><span class="hljs-params">()</span></span>;
+</div></code></pre>
+<hr>
+<h1 id="3-クラス構成">3. クラス構成</h1>
+<h2 id="31-クラス一覧">3.1 クラス一覧</h2>
+<table>
+<thead>
+<tr>
+<th>クラス名</th>
+<th>分類</th>
+<th>主な役割</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GameStateManager</td>
+<td>Manager</td>
+<td>ゲーム全体State管理</td>
+</tr>
+<tr>
+<td>GameStateBase</td>
+<td>Base</td>
+<td>State共通インターフェース</td>
+</tr>
+<tr>
+<td>GameStateTitle</td>
+<td>State</td>
+<td>タイトル画面</td>
+</tr>
+<tr>
+<td>GameStateGameSettings</td>
+<td>State</td>
+<td>ゲーム設定画面</td>
+</tr>
+<tr>
+<td>GameStateNormal</td>
+<td>State</td>
+<td>ゲーム本編の進行管理</td>
+</tr>
+<tr>
+<td>GameStateResult</td>
+<td>State</td>
+<td>リザルト画面</td>
+</tr>
+<tr>
+<td>GameStateConfig</td>
+<td>State</td>
+<td>環境設定画面</td>
+</tr>
+<tr>
+<td>PlayerManager</td>
+<td>Manager</td>
+<td>プレイヤー情報・ターン管理</td>
+</tr>
+<tr>
+<td>Player</td>
+<td>Data / Object</td>
+<td>プレイヤー情報</td>
+</tr>
+<tr>
+<td>BallManager</td>
+<td>Manager</td>
+<td>ボール生成・状態・配置管理</td>
+</tr>
+<tr>
+<td>BallActor</td>
+<td>Actor</td>
+<td>個々のボール</td>
+</tr>
+<tr>
+<td>CueManager</td>
+<td>Manager</td>
+<td>キュー制御・ショット実行</td>
+</tr>
+<tr>
+<td>CueActor</td>
+<td>Actor</td>
+<td>キュー本体</td>
+</tr>
+<tr>
+<td>CameraManager</td>
+<td>Manager</td>
+<td>カメラモード・視点制御</td>
+</tr>
+<tr>
+<td>CameraActor</td>
+<td>Actor</td>
+<td>カメラ本体</td>
+</tr>
+<tr>
+<td>InputManager</td>
+<td>Manager</td>
+<td>Human・CPU入力の統合</td>
+</tr>
+<tr>
+<td>HumanInput</td>
+<td>Input</td>
+<td>人間のデバイス入力取得</td>
+</tr>
+<tr>
+<td>CPUManager</td>
+<td>Manager</td>
+<td>CPU思考・ショット計画・CPU入力生成</td>
+</tr>
+<tr>
+<td>UIManager</td>
+<td>Manager</td>
+<td>UI表示・更新</td>
+</tr>
+<tr>
+<td>RuleManager</td>
+<td>Manager</td>
+<td>9 Ballルール・ファウル・勝敗判定</td>
+</tr>
+<tr>
+<td>TableManager</td>
+<td>Manager</td>
+<td>テーブル・ポケット管理</td>
+</tr>
+<tr>
+<td>TableActor</td>
+<td>Actor</td>
+<td>テーブル本体</td>
+</tr>
+<tr>
+<td>PocketActor</td>
+<td>Actor</td>
+<td>ポケット</td>
+</tr>
+<tr>
+<td>PhysicsManager</td>
+<td>Manager</td>
+<td>物理演算・衝突管理</td>
+</tr>
+<tr>
+<td>Actor</td>
+<td>Base</td>
+<td>ゲームオブジェクト共通基底</td>
+</tr>
+<tr>
+<td>Component</td>
+<td>Base</td>
+<td>Actorの機能部品基底</td>
+</tr>
+<tr>
+<td>TransformComponent</td>
+<td>Component</td>
+<td>位置・回転・スケール</td>
+</tr>
+<tr>
+<td>RigidBodyComponent</td>
+<td>Component</td>
+<td>速度・力・質量・運動</td>
+</tr>
+<tr>
+<td>ColliderComponent</td>
+<td>Component</td>
+<td>衝突形状・衝突判定情報</td>
+</tr>
+<tr>
+<td>ShotData</td>
+<td>Struct</td>
+<td>ショット設定データ</td>
+</tr>
+<tr>
+<td>ShotResult</td>
+<td>Struct</td>
+<td>ショット判定結果</td>
+</tr>
+<tr>
+<td>ShotSetupConfig</td>
+<td>Struct</td>
+<td>ショット種別ごとの設定工程</td>
+</tr>
+<tr>
+<td>CPUInputData</td>
+<td>Struct</td>
+<td>CPUが生成する入力目標値</td>
+</tr>
+<tr>
+<td>CPUSkill</td>
+<td>Struct</td>
+<td>CPUの技量・誤差パラメータ</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h1 id="4-全体クラス図">4. 全体クラス図</h1>
+<pre><code class="language-mermaid"><div class="mermaid">classDiagram
+direction TB
+
+class GameStateManager {
+    - GameStateBase* m_current_state
+    + Initialize()
+    + Update(deltaTime)
+    + ChangeState(stateType)
+    + GetCurrentState()
+    - setCurrentState(stateType)
+}
+
+class GameStateBase {
+    <<abstract>>
+    # GameStateManager* m_state_manager
+    # UIManager* m_ui_manager
+    # InputManager* m_input_manager
+    + Initialize()
+    + Update(deltaTime)
+    + HandleInput()
+    + Finalize()
+}
+
+class GameStateTitle {
+    + Initialize()
+    + Update(deltaTime)
+    + HandleInput()
+    + Finalize()
+    - setTitleUI()
+}
+
+class GameStateGameSettings {
+    - GameConfig m_game_config
+    + Initialize()
+    + Update(deltaTime)
+    + HandleInput()
+    + GetGameConfig()
+    - setPlayerSettings()
+    - setRuleSettings()
+    - setFirstPlayerSettings()
+}
+
+class GameStateNormal {
+    - GameModeNormal m_current_mode
+    - ShotType m_current_shot_type
+    - ShotSetupStep m_current_setup_step
+    - ShotSetupConfig m_shot_setup_config
+    - ShotData m_current_shot_data
+    - bool m_is_free_ball
+    - bool m_is_setup_complete
+    - bool m_is_shot_executed
+    + Initialize()
+    + Update(deltaTime)
+    + HandleInput()
+    + StartTurn()
+    + StartShotSetup(shotType)
+    + ConfirmSetupStep()
+    + ExecuteShot()
+    + Finalize()
+    - setMode(mode)
+    - setShotType(type)
+    - setShotSetupConfig(type)
+    - setSetupStep(step)
+    - updateShotSetup()
+    - advanceSetupStep()
+    - updateBanking()
+    - updateBreakShot()
+    - updateNormalShot()
+    - updateFreeBall()
+    - updateShooting()
+    - updateBallMoving()
+    - updateJudging()
+    - updateTurnChange()
+}
+
+class GameStateResult {
+    + Initialize()
+    + Update(deltaTime)
+    + HandleInput()
+    + Rematch()
+    + ReturnToTitle()
+    + Finalize()
+}
+
+class GameStateConfig {
+    + Initialize()
+    + Update(deltaTime)
+    + HandleInput()
+    + ApplyConfig()
+    + Finalize()
+}
+
+class GameModeNormal {
+    <<enumeration>>
+    TurnStart
+    Banking
+    BreakShot
+    NormalShot
+    FreeBallPlacement
+    Shooting
+    BallMoving
+    Judging
+    TurnChange
+    GameEnd
+}
+
+class ShotType {
+    <<enumeration>>
+    Banking
+    Break
+    Normal
+}
+
+class ShotSetupStep {
+    <<enumeration>>
+    CueBallPlacement
+    Aiming
+    ImpactPoint
+    ShotPower
+    Complete
+}
+
+GameStateBase <|-- GameStateTitle
+GameStateBase <|-- GameStateGameSettings
+GameStateBase <|-- GameStateNormal
+GameStateBase <|-- GameStateResult
+GameStateBase <|-- GameStateConfig
+
+GameStateManager --> GameStateBase : manages current state
+GameStateNormal --> GameModeNormal : controls
+GameStateNormal --> ShotType : selects
+GameStateNormal --> ShotSetupStep : controls setup step
+
+class PlayerManager {
+    - Player* m_players
+    - Player* m_current_player
+    + InitializePlayers()
+    + GetCurrentPlayer()
+    + SetFirstPlayer()
+    + SwitchTurn()
+    + IsCurrentPlayerCPU()
+    - setCurrentPlayer()
+}
+
+class Player {
+    - int m_player_id
+    - PlayerType m_player_type
+    - int m_win_count
+    + GetPlayerID()
+    + GetPlayerType()
+    + IsCPU()
+}
+
+class BallManager {
+    - BallActor* m_balls
+    - BallActor* m_cue_ball
+    + InitializeBalls()
+    + GetCueBall()
+    + GetBall(ballID)
+    + GetAllBalls()
+    + SetCueBallPosition(position)
+    + CanPlaceCueBall(position)
+    + AreAllBallsStopped()
+    + ResetBalls()
+    - setBallPosition()
+    - validatePlacement()
+}
+
+class CueManager {
+    - CueActor* m_cue_actor
+    - ShotData m_shot_data
+    + SetAimDirection(direction)
+    + SetImpactPoint(point)
+    + SetShotPower(power)
+    + BuildShotData()
+    + ExecuteShot(shotData)
+    + ResetShotData()
+    - setCuePosition()
+    - setCueDirection()
+    - setShotPower()
+}
+
+class CameraManager {
+    - CameraActor* m_active_camera
+    - CameraMode m_camera_mode
+    + SetCameraMode(mode)
+    + UpdateCamera(deltaTime)
+    + SetTarget(actor)
+    + GetActiveCamera()
+    - setCameraTransform()
+}
+
+class InputManager {
+    - HumanInput m_human_input
+    - CPUInputData m_cpu_input
+    - PlayerType m_input_type
+    + Update()
+    + SetInputType(type)
+    + GetAimInput()
+    + GetImpactPointInput()
+    + GetShotPowerInput()
+    + GetCueBallPlacementInput()
+    + GetConfirmInput()
+    + GetCancelInput()
+    + SetCPUInput(inputData)
+    - setHumanInput()
+    - setCPUInput()
+    - setActiveInput()
+}
+
+class HumanInput {
+    + GetAimInput()
+    + GetImpactPointInput()
+    + GetShotPowerInput()
+    + GetCueBallPlacementInput()
+    + GetConfirmInput()
+    + GetCancelInput()
+    - setKeyboardInput()
+    - setMouseInput()
+    - setControllerInput()
+}
+
+class CPUManager {
+    - CPUInputData m_cpu_input_data
+    - CPUSkill m_cpu_skill
+    - CPUDecision m_current_decision
+    + Update(deltaTime)
+    + StartCPUTurn()
+    + AnalyzeSituation()
+    + GenerateShotPlan()
+    + GenerateBankingInput()
+    + GenerateBreakInput()
+    + GenerateFreeBallInput()
+    + GenerateNormalShotInput()
+    + IsInputComplete()
+    - setDecision()
+    - setTargetBall()
+    - setShotCandidate()
+    - setInputSequence()
+    - setSkillError()
+}
+
+class UIManager {
+    + ShowTitle()
+    + ShowGameSettings()
+    + ShowTurnInfo()
+    + ShowAimUI()
+    + ShowImpactPointUI()
+    + ShowShotPowerUI()
+    + ShowFreeBallUI()
+    + ShowResult()
+    + UpdateUI()
+    + HideUI()
+}
+
+class RuleManager {
+    + JudgeShot(shotData)
+    + CheckFoul()
+    + CheckPocketedBalls()
+    + CheckWinCondition()
+    + CheckTurnContinuation()
+    + GetBallInHandPlayer()
+    + GetPlacementArea()
+    + CanPlaceCueBall(position)
+    - setFoulResult()
+    - setTurnDecision()
+}
+
+class TableManager {
+    - TableActor* m_table
+    + InitializeTable()
+    + GetTable()
+    + GetPocketPositions()
+    + ResetTable()
+}
+
+class PhysicsManager {
+    + UpdatePhysics(deltaTime)
+    + DetectCollisions()
+    + ResolveCollisions()
+    + CheckTriggers()
+    + AreAllBodiesSleeping()
+    - setCollisionResponse()
+}
+
+GameStateManager o-- PlayerManager
+GameStateManager o-- BallManager
+GameStateManager o-- CueManager
+GameStateManager o-- CameraManager
+GameStateManager o-- InputManager
+GameStateManager o-- UIManager
+GameStateManager o-- RuleManager
+GameStateManager o-- TableManager
+GameStateManager o-- PhysicsManager
+GameStateManager o-- CPUManager
+
+GameStateNormal --> PlayerManager
+GameStateNormal --> BallManager
+GameStateNormal --> CueManager
+GameStateNormal --> CameraManager
+GameStateNormal --> InputManager
+GameStateNormal --> UIManager
+GameStateNormal --> RuleManager
+GameStateNormal --> TableManager
+GameStateNormal --> PhysicsManager
+GameStateNormal --> CPUManager
+
+PlayerManager o-- Player
+CPUManager --> BallManager : reads board
+CPUManager --> RuleManager : reads legal conditions
+CPUManager --> PlayerManager : checks current player
+CPUManager --> InputManager : sends CPU input
+InputManager --> HumanInput : reads human input
+InputManager --> CPUInputData : reads CPU values
+CueManager --> ShotData
+RuleManager --> ShotResult
+BallManager --> PhysicsManager
+PhysicsManager --> RigidBodyComponent
+PhysicsManager --> ColliderComponent
+</div></code></pre>
+<hr>
+<h1 id="5-gamestatemanagerstateクラス">5. GameStateManager・Stateクラス</h1>
+<h2 id="51-gamestatemanager">5.1 GameStateManager</h2>
+<h3 id="責務">責務</h3>
+<p>ゲーム全体のStateを管理する。現在のStateを更新し、State間の切り替えを行う。</p>
+<h3 id="フィールド">フィールド</h3>
+<table>
+<thead>
+<tr>
+<th>フィールド</th>
+<th>型</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>m_current_state</code></td>
+<td><code>GameStateBase*</code></td>
+<td>現在実行中のState</td>
+</tr>
+</tbody>
+</table>
+<h3 id="publicメソッド">Publicメソッド</h3>
+<table>
+<thead>
+<tr>
+<th>メソッド</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Initialize()</code></td>
+<td>Manager群を初期化する</td>
+</tr>
+<tr>
+<td><code>Update(deltaTime)</code></td>
+<td>現在のStateを更新する</td>
+</tr>
+<tr>
+<td><code>ChangeState(stateType)</code></td>
+<td>Stateを切り替える</td>
+</tr>
+<tr>
+<td><code>GetCurrentState()</code></td>
+<td>現在のStateを取得する</td>
+</tr>
+</tbody>
+</table>
+<h3 id="privateメソッド">Privateメソッド</h3>
+<table>
+<thead>
+<tr>
+<th>メソッド</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>setCurrentState(stateType)</code></td>
+<td>Stateを生成・切り替える内部処理</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="52-gamestatebase">5.2 GameStateBase</h2>
+<h3 id="責務-1">責務</h3>
+<p>各Stateが共通して実装するインターフェースを定義する。</p>
+<h3 id="フィールド-1">フィールド</h3>
+<table>
+<thead>
+<tr>
+<th>フィールド</th>
+<th>型</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>m_state_manager</code></td>
+<td><code>GameStateManager*</code></td>
+<td>State遷移要求先</td>
+</tr>
+<tr>
+<td><code>m_ui_manager</code></td>
+<td><code>UIManager*</code></td>
+<td>UI操作先</td>
+</tr>
+<tr>
+<td><code>m_input_manager</code></td>
+<td><code>InputManager*</code></td>
+<td>入力取得先</td>
+</tr>
+</tbody>
+</table>
+<h3 id="publicメソッド-1">Publicメソッド</h3>
+<table>
+<thead>
+<tr>
+<th>メソッド</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Initialize()</code></td>
+<td>State開始時の初期化</td>
+</tr>
+<tr>
+<td><code>Update(deltaTime)</code></td>
+<td>Stateの更新</td>
+</tr>
+<tr>
+<td><code>HandleInput()</code></td>
+<td>入力処理</td>
+</tr>
+<tr>
+<td><code>Finalize()</code></td>
+<td>State終了時の処理</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="53-各state">5.3 各State</h2>
+<h3 id="gamestatetitle">GameStateTitle</h3>
+<p>タイトル画面を管理する。</p>
+<table>
+<thead>
+<tr>
+<th>メソッド</th>
+<th>アクセス</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Initialize()</code></td>
+<td>Public</td>
+<td>タイトル初期化</td>
+</tr>
+<tr>
+<td><code>Update(deltaTime)</code></td>
+<td>Public</td>
+<td>画面更新</td>
+</tr>
+<tr>
+<td><code>HandleInput()</code></td>
+<td>Public</td>
+<td>Start / Exit</td>
+</tr>
+<tr>
+<td><code>Finalize()</code></td>
+<td>Public</td>
+<td>終了処理</td>
+</tr>
+<tr>
+<td><code>setTitleUI()</code></td>
+<td>Private</td>
+<td>タイトルUI設定</td>
+</tr>
+</tbody>
+</table>
+<p>Start選択時に <code>GameStateGameSettings</code> へ遷移する。</p>
+<h3 id="gamestategamesettings">GameStateGameSettings</h3>
+<p>プレイヤー構成・ルール・先攻決定方式を管理する。</p>
+<table>
+<thead>
+<tr>
+<th>フィールド</th>
+<th>型</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>m_game_config</code></td>
+<td><code>GameConfig</code></td>
+<td>ゲーム設定</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>メソッド</th>
+<th>アクセス</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Initialize()</code></td>
+<td>Public</td>
+<td>設定画面初期化</td>
+</tr>
+<tr>
+<td><code>Update(deltaTime)</code></td>
+<td>Public</td>
+<td>UI更新</td>
+</tr>
+<tr>
+<td><code>HandleInput()</code></td>
+<td>Public</td>
+<td>設定入力</td>
+</tr>
+<tr>
+<td><code>GetGameConfig()</code></td>
+<td>Public</td>
+<td>設定値を取得</td>
+</tr>
+<tr>
+<td><code>setPlayerSettings()</code></td>
+<td>Private</td>
+<td>プレイヤー操作方式設定</td>
+</tr>
+<tr>
+<td><code>setRuleSettings()</code></td>
+<td>Private</td>
+<td>ルール設定</td>
+</tr>
+<tr>
+<td><code>setFirstPlayerSettings()</code></td>
+<td>Private</td>
+<td>先攻方式設定</td>
+</tr>
+</tbody>
+</table>
+<h3 id="gamestateresult">GameStateResult</h3>
+<p>勝敗・リザルト画面を管理する。</p>
+<table>
+<thead>
+<tr>
+<th>メソッド</th>
+<th>アクセス</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Initialize()</code></td>
+<td>Public</td>
+<td>結果画面初期化</td>
+</tr>
+<tr>
+<td><code>Update(deltaTime)</code></td>
+<td>Public</td>
+<td>演出・画面更新</td>
+</tr>
+<tr>
+<td><code>HandleInput()</code></td>
+<td>Public</td>
+<td>再戦・タイトル入力</td>
+</tr>
+<tr>
+<td><code>Rematch()</code></td>
+<td>Public</td>
+<td>再戦準備</td>
+</tr>
+<tr>
+<td><code>ReturnToTitle()</code></td>
+<td>Public</td>
+<td>タイトルに戻る</td>
+</tr>
+<tr>
+<td><code>Finalize()</code></td>
+<td>Public</td>
+<td>終了処理</td>
+</tr>
+</tbody>
+</table>
+<h3 id="gamestateconfig">GameStateConfig</h3>
+<p>ゲーム全体の設定画面を管理する。</p>
+<table>
+<thead>
+<tr>
+<th>メソッド</th>
+<th>アクセス</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Initialize()</code></td>
+<td>Public</td>
+<td>設定画面初期化</td>
+</tr>
+<tr>
+<td><code>Update(deltaTime)</code></td>
+<td>Public</td>
+<td>設定画面更新</td>
+</tr>
+<tr>
+<td><code>HandleInput()</code></td>
+<td>Public</td>
+<td>設定操作</td>
+</tr>
+<tr>
+<td><code>ApplyConfig()</code></td>
+<td>Public</td>
+<td>設定反映</td>
+</tr>
+<tr>
+<td><code>Finalize()</code></td>
+<td>Public</td>
+<td>終了処理</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h1 id="6-gamestatenormalの設計">6. GameStateNormalの設計</h1>
+<h2 id="61-責務">6.1 責務</h2>
+<p><code>GameStateNormal</code> はゲーム本編の進行を管理する。</p>
+<p>ショット方向、撞点、パワーの具体的な調整処理はManager側に委譲し、Normalは現在の進行Modeと設定工程を管理する。</p>
+<p>ショット種別による違いは、内部変数 <code>m_shot_setup_config</code> に設定される工程フラグと <code>m_current_setup_step</code> によって制御する。</p>
+<p>独立したShotSetupFlowクラスは設けない。</p>
+<h2 id="62-フィールド">6.2 フィールド</h2>
+<table>
+<thead>
+<tr>
+<th>フィールド</th>
+<th>型</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>m_current_mode</code></td>
+<td><code>GameModeNormal</code></td>
+<td>本編の進行Mode</td>
+</tr>
+<tr>
+<td><code>m_current_shot_type</code></td>
+<td><code>ShotType</code></td>
+<td>Banking / Break / Normal</td>
+</tr>
+<tr>
+<td><code>m_current_setup_step</code></td>
+<td><code>ShotSetupStep</code></td>
+<td>現在調整中の工程</td>
+</tr>
+<tr>
+<td><code>m_shot_setup_config</code></td>
+<td><code>ShotSetupConfig</code></td>
+<td>ショットごとの必要工程設定</td>
+</tr>
+<tr>
+<td><code>m_current_shot_data</code></td>
+<td><code>ShotData</code></td>
+<td>現在構築中のショット情報</td>
+</tr>
+<tr>
+<td><code>m_is_free_ball</code></td>
+<td><code>bool</code></td>
+<td>フリーボール権利・配置状態の制御補助</td>
+</tr>
+<tr>
+<td><code>m_is_setup_complete</code></td>
+<td><code>bool</code></td>
+<td>ショット設定完了</td>
+</tr>
+<tr>
+<td><code>m_is_shot_executed</code></td>
+<td><code>bool</code></td>
+<td>ショット実行済み判定</td>
+</tr>
+</tbody>
+</table>
+<h2 id="63-publicメソッド">6.3 Publicメソッド</h2>
+<table>
+<thead>
+<tr>
+<th>メソッド</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Initialize()</code></td>
+<td>本編開始時の初期化</td>
+</tr>
+<tr>
+<td><code>Update(deltaTime)</code></td>
+<td>現在のModeに応じて処理を更新</td>
+</tr>
+<tr>
+<td><code>HandleInput()</code></td>
+<td>現在の入力主体に応じた入力処理</td>
+</tr>
+<tr>
+<td><code>StartTurn()</code></td>
+<td>ターン開始処理</td>
+</tr>
+<tr>
+<td><code>StartShotSetup(shotType)</code></td>
+<td>ショット種別に応じた設定開始</td>
+</tr>
+<tr>
+<td><code>ConfirmSetupStep()</code></td>
+<td>現在の設定工程を確定</td>
+</tr>
+<tr>
+<td><code>ExecuteShot()</code></td>
+<td>ショットを実行</td>
+</tr>
+<tr>
+<td><code>Finalize()</code></td>
+<td>本編終了処理</td>
+</tr>
+</tbody>
+</table>
+<h2 id="64-privateメソッド">6.4 Privateメソッド</h2>
+<table>
+<thead>
+<tr>
+<th>メソッド</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>setMode(mode)</code></td>
+<td>Normalの進行Modeを変更</td>
+</tr>
+<tr>
+<td><code>setShotType(type)</code></td>
+<td>ショット種別を設定</td>
+</tr>
+<tr>
+<td><code>setShotSetupConfig(type)</code></td>
+<td>ショット種別に応じた設定工程フラグを設定</td>
+</tr>
+<tr>
+<td><code>setSetupStep(step)</code></td>
+<td>現在の設定工程を設定</td>
+</tr>
+<tr>
+<td><code>updateShotSetup()</code></td>
+<td>共通ショット設定処理</td>
+</tr>
+<tr>
+<td><code>advanceSetupStep()</code></td>
+<td>次の有効な設定工程へ移動</td>
+</tr>
+<tr>
+<td><code>updateBanking()</code></td>
+<td>バンキングの進行処理</td>
+</tr>
+<tr>
+<td><code>updateBreakShot()</code></td>
+<td>ブレイクショットの進行処理</td>
+</tr>
+<tr>
+<td><code>updateNormalShot()</code></td>
+<td>通常ショットの進行処理</td>
+</tr>
+<tr>
+<td><code>updateFreeBall()</code></td>
+<td>フリーボール配置の進行処理</td>
+</tr>
+<tr>
+<td><code>updateShooting()</code></td>
+<td>ショット実行処理</td>
+</tr>
+<tr>
+<td><code>updateBallMoving()</code></td>
+<td>ボール移動・停止待ち</td>
+</tr>
+<tr>
+<td><code>updateJudging()</code></td>
+<td>ショット結果判定</td>
+</tr>
+<tr>
+<td><code>updateTurnChange()</code></td>
+<td>ターン継続・交代</td>
+</tr>
+</tbody>
+</table>
+<h2 id="65-gamemodenormal">6.5 GameModeNormal</h2>
+<pre class="hljs"><code><div><span class="hljs-keyword">enum class</span> <span class="hljs-title class_">GameModeNormal</span>
+{
+    TurnStart,
+    Banking,
+    BreakShot,
+    NormalShot,
+    FreeBallPlacement,
+    Shooting,
+    BallMoving,
+    Judging,
+    TurnChange,
+    GameEnd
+};
+</div></code></pre>
+<p>Modeはゲーム進行の大枠のみを表す。</p>
+<p>Aiming・ImpactPoint・ShotPowerはModeとして独立させず、ショット設定工程として管理する。</p>
+<h2 id="66-shottype">6.6 ShotType</h2>
+<pre class="hljs"><code><div><span class="hljs-keyword">enum class</span> <span class="hljs-title class_">ShotType</span>
+{
+    Banking,
+    Break,
+    Normal
+};
+</div></code></pre>
+<p>ショットの種類を表す。</p>
+<h2 id="67-shotsetupstep">6.7 ShotSetupStep</h2>
+<pre class="hljs"><code><div><span class="hljs-keyword">enum class</span> <span class="hljs-title class_">ShotSetupStep</span>
+{
+    CueBallPlacement,
+    Aiming,
+    ImpactPoint,
+    ShotPower,
+    Complete
+};
+</div></code></pre>
+<p>現在行っているショット設定操作を表す。</p>
+<h2 id="68-shotsetupconfig">6.8 ShotSetupConfig</h2>
+<pre class="hljs"><code><div><span class="hljs-keyword">struct</span> <span class="hljs-title class_">ShotSetupConfig</span>
+{
+    <span class="hljs-type">bool</span> m_need_cue_ball_placement;
+    <span class="hljs-type">bool</span> m_need_aiming;
+    <span class="hljs-type">bool</span> m_need_impact_point;
+    <span class="hljs-type">bool</span> m_need_shot_power;
+};
+</div></code></pre>
+<table>
+<thead>
+<tr>
+<th>フィールド</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>m_need_cue_ball_placement</code></td>
+<td>手球位置設定を行うか</td>
+</tr>
+<tr>
+<td><code>m_need_aiming</code></td>
+<td>ショット方向設定を行うか</td>
+</tr>
+<tr>
+<td><code>m_need_impact_point</code></td>
+<td>撞点設定を行うか</td>
+</tr>
+<tr>
+<td><code>m_need_shot_power</code></td>
+<td>パワー設定を行うか</td>
+</tr>
+</tbody>
+</table>
+<h2 id="69-ショットごとの工程設定">6.9 ショットごとの工程設定</h2>
+<table>
+<thead>
+<tr>
+<th>ShotType</th>
+<th style="text-align:right">CueBallPlacement</th>
+<th style="text-align:right">Aiming</th>
+<th style="text-align:right">ImpactPoint</th>
+<th style="text-align:right">ShotPower</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Banking</td>
+<td style="text-align:right">×</td>
+<td style="text-align:right">×</td>
+<td style="text-align:right">×</td>
+<td style="text-align:right">○</td>
+</tr>
+<tr>
+<td>Break</td>
+<td style="text-align:right">○</td>
+<td style="text-align:right">○</td>
+<td style="text-align:right">○</td>
+<td style="text-align:right">○</td>
+</tr>
+<tr>
+<td>Normal</td>
+<td style="text-align:right">×</td>
+<td style="text-align:right">○</td>
+<td style="text-align:right">○</td>
+<td style="text-align:right">○</td>
+</tr>
+</tbody>
+</table>
+<p>Bankingは方向・撞点を固定値とし、パワーのみ設定する。</p>
+<p>Breakは手球配置・方向・撞点・パワーすべてを設定する。</p>
+<p>Normalは方向・撞点・パワーを設定する。</p>
+<p>ファウル後のFreeBallPlacementはショット種別ではなくゲーム進行Modeとして扱い、配置確定後にNormalShotの工程へ移行する。</p>
+<h2 id="610-gamestatenormal内部制御図">6.10 GameStateNormal内部制御図</h2>
+<pre><code class="language-mermaid"><div class="mermaid">flowchart TD
+    A[TurnStart] --> B{開始状況を判定}
+
+    B -->|先攻決定方式 Banking| C[Banking]
+    B -->|ゲーム開始 Break| D[BreakShot]
+    B -->|通常ターン| E[NormalShot]
+    B -->|ファウル権利あり| F[FreeBallPlacement]
+
+    C --> C1[ShotSetupConfig設定]
+    D --> D1[ShotSetupConfig設定]
+    E --> E1[ShotSetupConfig設定]
+
+    C1 --> G[updateShotSetup]
+    D1 --> G
+    E1 --> G
+
+    G --> H{次の有効工程}
+    H -->|CueBallPlacement| I[手球配置]
+    H -->|Aiming| J[方向調整]
+    H -->|ImpactPoint| K[撞点調整]
+    H -->|ShotPower| L[パワー調整]
+    H -->|Complete| M[Shooting]
+
+    I --> G
+    J --> G
+    K --> G
+    L --> G
+
+    F --> N[手球配置・位置検証]
+    N -->|位置不正| F
+    N -->|確定| E
+
+    M --> O[BallMoving]
+    O --> P[Judging]
+    P --> Q{ファウル?}
+    Q -->|Yes| F
+    Q -->|No| R{勝敗確定?}
+    R -->|Yes| S[GameEnd]
+    R -->|No| T{ターン継続?}
+    T -->|Yes| E
+    T -->|No| U[TurnChange]
+    U --> A
+</div></code></pre>
+<h2 id="611-共通設定工程の制御方式">6.11 共通設定工程の制御方式</h2>
+<p>ショット開始時に <code>ShotSetupConfig</code> を設定し、工程の順序を固定した配列・リストで確認する。</p>
+<p>工程順序：</p>
+<ol>
+<li>CueBallPlacement</li>
+<li>Aiming</li>
+<li>ImpactPoint</li>
+<li>ShotPower</li>
+<li>Complete</li>
+</ol>
+<p>Configで不要な工程はスキップする。</p>
+<p>例：Bankingの場合</p>
+<pre class="hljs"><code><div>CueBallPlacement → Skip
+Aiming           → Skip
+ImpactPoint      → Skip
+ShotPower        → Execute
+Complete         → Shooting
+</div></code></pre>
+<p>例：Breakの場合</p>
+<pre class="hljs"><code><div>CueBallPlacement → Execute
+Aiming           → Execute
+ImpactPoint      → Execute
+ShotPower        → Execute
+Complete         → Shooting
+</div></code></pre>
+<p>例：Normalの場合</p>
+<pre class="hljs"><code><div>CueBallPlacement → Skip
+Aiming           → Execute
+ImpactPoint      → Execute
+ShotPower        → Execute
+Complete         → Shooting
+</div></code></pre>
+<p>この制御は <code>GameStateNormal</code> の内部処理として実装する。各工程で取得した値は <code>m_current_shot_data</code> に保存し、全工程完了後にCueManagerへ渡す。</p>
+<hr>
+<h1 id="7-ショットデータ">7. ショットデータ</h1>
+<h2 id="71-shotdata">7.1 ShotData</h2>
+<p>ショット実行に必要なデータをまとめるStruct。</p>
+<pre class="hljs"><code><div><span class="hljs-keyword">struct</span> <span class="hljs-title class_">ShotData</span>
+{
+    ShotType m_shot_type;
+    Vector3 m_cue_ball_position;
+    Vector3 m_aim_direction;
+    Vector2 m_impact_point;
+    <span class="hljs-type">float</span> m_shot_power;
+    Vector2 m_spin;
+};
+</div></code></pre>
+<table>
+<thead>
+<tr>
+<th>フィールド</th>
+<th>型</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>m_shot_type</code></td>
+<td><code>ShotType</code></td>
+<td>Banking / Break / Normal</td>
+</tr>
+<tr>
+<td><code>m_cue_ball_position</code></td>
+<td><code>Vector3</code></td>
+<td>手球位置</td>
+</tr>
+<tr>
+<td><code>m_aim_direction</code></td>
+<td><code>Vector3</code></td>
+<td>ショット方向</td>
+</tr>
+<tr>
+<td><code>m_impact_point</code></td>
+<td><code>Vector2</code></td>
+<td>手球の撞点</td>
+</tr>
+<tr>
+<td><code>m_shot_power</code></td>
+<td><code>float</code></td>
+<td>ショットパワー</td>
+</tr>
+<tr>
+<td><code>m_spin</code></td>
+<td><code>Vector2</code></td>
+<td>回転成分</td>
+</tr>
+</tbody>
+</table>
+<h2 id="72-shotresult">7.2 ShotResult</h2>
+<p>ショット後の判定結果をまとめるStruct。</p>
+<pre class="hljs"><code><div><span class="hljs-keyword">struct</span> <span class="hljs-title class_">ShotResult</span>
+{
+    <span class="hljs-type">bool</span> m_is_foul;
+    <span class="hljs-type">bool</span> m_is_nine_ball_win;
+    <span class="hljs-type">bool</span> m_continue_turn;
+    <span class="hljs-type">int</span> m_next_player_index;
+    FoulType m_foul_type;
+    BallActor* m_first_contact_ball;
+    BallActor* m_pocketed_balls;
+};
+</div></code></pre>
+<table>
+<thead>
+<tr>
+<th>フィールド</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>m_is_foul</code></td>
+<td>ファウルの有無</td>
+</tr>
+<tr>
+<td><code>m_is_nine_ball_win</code></td>
+<td>9番ボールによる勝利判定</td>
+</tr>
+<tr>
+<td><code>m_continue_turn</code></td>
+<td>同一プレイヤーが続行するか</td>
+</tr>
+<tr>
+<td><code>m_next_player_index</code></td>
+<td>次のプレイヤー</td>
+</tr>
+<tr>
+<td><code>m_foul_type</code></td>
+<td>ファウル種別</td>
+</tr>
+<tr>
+<td><code>m_first_contact_ball</code></td>
+<td>最初に接触した的球</td>
+</tr>
+<tr>
+<td><code>m_pocketed_balls</code></td>
+<td>ポケットされたボール一覧</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h1 id="8-managerクラス">8. Managerクラス</h1>
+<h2 id="81-playermanager">8.1 PlayerManager</h2>
+<h3 id="責務-2">責務</h3>
+<p>Player1・Player2の情報、操作方式、現在のプレイヤー、ターン切り替えを管理する。</p>
+<h3 id="フィールド-2">フィールド</h3>
+<table>
+<thead>
+<tr>
+<th>フィールド</th>
+<th>型</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>m_players</code></td>
+<td><code>Player*</code></td>
+<td>プレイヤー配列</td>
+</tr>
+<tr>
+<td><code>m_current_player</code></td>
+<td><code>Player*</code></td>
+<td>現在のプレイヤー</td>
+</tr>
+</tbody>
+</table>
+<h3 id="publicメソッド-2">Publicメソッド</h3>
+<table>
+<thead>
+<tr>
+<th>メソッド</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>InitializePlayers()</code></td>
+<td>プレイヤー初期化</td>
+</tr>
+<tr>
+<td><code>GetCurrentPlayer()</code></td>
+<td>現在プレイヤー取得</td>
+</tr>
+<tr>
+<td><code>SetFirstPlayer()</code></td>
+<td>先攻設定</td>
+</tr>
+<tr>
+<td><code>SwitchTurn()</code></td>
+<td>プレイヤー交代</td>
+</tr>
+<tr>
+<td><code>IsCurrentPlayerCPU()</code></td>
+<td>現在のプレイヤーがCPUか判定</td>
+</tr>
+</tbody>
+</table>
+<h3 id="privateメソッド-1">Privateメソッド</h3>
+<table>
+<thead>
+<tr>
+<th>メソッド</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>setCurrentPlayer()</code></td>
+<td>内部プレイヤー切り替え</td>
+</tr>
+</tbody>
+</table>
+<h2 id="82-player">8.2 Player</h2>
+<h3 id="フィールド-3">フィールド</h3>
+<table>
+<thead>
+<tr>
+<th>フィールド</th>
+<th>型</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>m_player_id</code></td>
+<td><code>int</code></td>
+<td>プレイヤーID</td>
+</tr>
+<tr>
+<td><code>m_player_type</code></td>
+<td><code>PlayerType</code></td>
+<td>Human / CPU</td>
+</tr>
+<tr>
+<td><code>m_win_count</code></td>
+<td><code>int</code></td>
+<td>勝利数</td>
+</tr>
+</tbody>
+</table>
+<h3 id="publicメソッド-3">Publicメソッド</h3>
+<table>
+<thead>
+<tr>
+<th>メソッド</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GetPlayerID()</code></td>
+<td>ID取得</td>
+</tr>
+<tr>
+<td><code>GetPlayerType()</code></td>
+<td>操作方式取得</td>
+</tr>
+<tr>
+<td><code>IsCPU()</code></td>
+<td>CPUか判定</td>
+</tr>
+</tbody>
+</table>
+<pre class="hljs"><code><div><span class="hljs-keyword">enum class</span> <span class="hljs-title class_">PlayerType</span>
+{
+    Human,
+    CPU
+};
+</div></code></pre>
+<h2 id="83-ballmanager">8.3 BallManager</h2>
+<h3 id="責務-3">責務</h3>
+<p>全ボールの生成・状態・配置を管理する。手球の配置検証も担当する。</p>
+<h3 id="フィールド-4">フィールド</h3>
+<table>
+<thead>
+<tr>
+<th>フィールド</th>
+<th>型</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>m_balls</code></td>
+<td><code>BallActor*</code></td>
+<td>全ボール</td>
+</tr>
+<tr>
+<td><code>m_cue_ball</code></td>
+<td><code>BallActor*</code></td>
+<td>手球</td>
+</tr>
+</tbody>
+</table>
+<h3 id="publicメソッド-4">Publicメソッド</h3>
+<table>
+<thead>
+<tr>
+<th>メソッド</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>InitializeBalls()</code></td>
+<td>ボール生成・初期配置</td>
+</tr>
+<tr>
+<td><code>GetCueBall()</code></td>
+<td>手球取得</td>
+</tr>
+<tr>
+<td><code>GetBall(ballID)</code></td>
+<td>指定ボール取得</td>
+</tr>
+<tr>
+<td><code>GetAllBalls()</code></td>
+<td>全ボール取得</td>
+</tr>
+<tr>
+<td><code>SetCueBallPosition(position)</code></td>
+<td>手球位置変更</td>
+</tr>
+<tr>
+<td><code>CanPlaceCueBall(position)</code></td>
+<td>物理的配置可能か判定</td>
+</tr>
+<tr>
+<td><code>AreAllBallsStopped()</code></td>
+<td>全ボール停止判定</td>
+</tr>
+<tr>
+<td><code>ResetBalls()</code></td>
+<td>ボール初期化</td>
+</tr>
+</tbody>
+</table>
+<h3 id="privateメソッド-2">Privateメソッド</h3>
+<table>
+<thead>
+<tr>
+<th>メソッド</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>setBallPosition()</code></td>
+<td>ボール位置更新</td>
+</tr>
+<tr>
+<td><code>validatePlacement()</code></td>
+<td>配置位置検証</td>
+</tr>
+</tbody>
+</table>
+<p>手球の配置検証では、テーブル境界・他ボールとの重なり・ポケット領域等を確認する。ルール上の配置可能領域についてはRuleManagerと連携する。</p>
+<h2 id="84-cuemanager">8.4 CueManager</h2>
+<h3 id="責務-4">責務</h3>
+<p>キューの位置・向き・ショット動作を管理し、ShotDataに基づいてショットを実行する。</p>
+<h3 id="フィールド-5">フィールド</h3>
+<table>
+<thead>
+<tr>
+<th>フィールド</th>
+<th>型</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>m_cue_actor</code></td>
+<td><code>CueActor*</code></td>
+<td>キューActor</td>
+</tr>
+<tr>
+<td><code>m_shot_data</code></td>
+<td><code>ShotData</code></td>
+<td>ショットデータ</td>
+</tr>
+</tbody>
+</table>
+<h3 id="publicメソッド-5">Publicメソッド</h3>
+<table>
+<thead>
+<tr>
+<th>メソッド</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SetAimDirection(direction)</code></td>
+<td>照準方向設定</td>
+</tr>
+<tr>
+<td><code>SetImpactPoint(point)</code></td>
+<td>撞点設定</td>
+</tr>
+<tr>
+<td><code>SetShotPower(power)</code></td>
+<td>パワー設定</td>
+</tr>
+<tr>
+<td><code>BuildShotData()</code></td>
+<td>ShotData構築</td>
+</tr>
+<tr>
+<td><code>ExecuteShot(data)</code></td>
+<td>ショット実行</td>
+</tr>
+<tr>
+<td><code>ResetShotData()</code></td>
+<td>ショットデータ初期化</td>
+</tr>
+</tbody>
+</table>
+<h3 id="privateメソッド-3">Privateメソッド</h3>
+<table>
+<thead>
+<tr>
+<th>メソッド</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>setCuePosition()</code></td>
+<td>キュー位置更新</td>
+</tr>
+<tr>
+<td><code>setCueDirection()</code></td>
+<td>キュー方向更新</td>
+</tr>
+<tr>
+<td><code>setShotPower()</code></td>
+<td>パワー反映</td>
+</tr>
+</tbody>
+</table>
+<h2 id="85-cameramanager">8.5 CameraManager</h2>
+<h3 id="責務-5">責務</h3>
+<p>カメラ視点の切り替え、追従、位置・角度更新を管理する。</p>
+<h3 id="フィールド-6">フィールド</h3>
+<table>
+<thead>
+<tr>
+<th>フィールド</th>
+<th>型</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>m_active_camera</code></td>
+<td><code>CameraActor*</code></td>
+<td>現在のカメラ</td>
+</tr>
+<tr>
+<td><code>m_camera_mode</code></td>
+<td><code>CameraMode</code></td>
+<td>現在の視点モード</td>
+</tr>
+</tbody>
+</table>
+<h3 id="publicメソッド-6">Publicメソッド</h3>
+<table>
+<thead>
+<tr>
+<th>メソッド</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SetCameraMode(mode)</code></td>
+<td>視点モード切り替え</td>
+</tr>
+<tr>
+<td><code>UpdateCamera(deltaTime)</code></td>
+<td>カメラ更新</td>
+</tr>
+<tr>
+<td><code>SetTarget(actor)</code></td>
+<td>注視・追従対象設定</td>
+</tr>
+<tr>
+<td><code>GetActiveCamera()</code></td>
+<td>カメラ取得</td>
+</tr>
+</tbody>
+</table>
+<h3 id="privateメソッド-4">Privateメソッド</h3>
+<table>
+<thead>
+<tr>
+<th>メソッド</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>setCameraTransform()</code></td>
+<td>カメラ位置・向き更新</td>
+</tr>
+</tbody>
+</table>
+<pre class="hljs"><code><div><span class="hljs-keyword">enum class</span> <span class="hljs-title class_">CameraMode</span>
+{
+    TopView,
+    AimingView,
+    OrbitView,
+    FreeView,
+    ShotView
+};
+</div></code></pre>
+<h2 id="86-tablemanager">8.6 TableManager</h2>
+<h3 id="責務-6">責務</h3>
+<p>ビリヤード台とポケットを管理する。</p>
+<h3 id="フィールド-7">フィールド</h3>
+<table>
+<thead>
+<tr>
+<th>フィールド</th>
+<th>型</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>m_table</code></td>
+<td><code>TableActor*</code></td>
+<td>テーブルActor</td>
+</tr>
+</tbody>
+</table>
+<h3 id="publicメソッド-7">Publicメソッド</h3>
+<table>
+<thead>
+<tr>
+<th>メソッド</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>InitializeTable()</code></td>
+<td>テーブル・ポケット初期化</td>
+</tr>
+<tr>
+<td><code>GetTable()</code></td>
+<td>テーブル取得</td>
+</tr>
+<tr>
+<td><code>GetPocketPositions()</code></td>
+<td>ポケット位置取得</td>
+</tr>
+<tr>
+<td><code>ResetTable()</code></td>
+<td>テーブル初期化</td>
+</tr>
+</tbody>
+</table>
+<h2 id="87-rulemanager">8.7 RuleManager</h2>
+<h3 id="責務-7">責務</h3>
+<p>9 Ballのルールに基づいてファウル・勝敗・ターン継続・手球配置ルールを判定する。</p>
+<h3 id="publicメソッド-8">Publicメソッド</h3>
+<table>
+<thead>
+<tr>
+<th>メソッド</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>JudgeShot(shotData)</code></td>
+<td>ショット結果総合判定</td>
+</tr>
+<tr>
+<td><code>CheckFoul()</code></td>
+<td>ファウル判定</td>
+</tr>
+<tr>
+<td><code>CheckPocketedBalls()</code></td>
+<td>ポケットされたボール判定</td>
+</tr>
+<tr>
+<td><code>CheckWinCondition()</code></td>
+<td>勝敗判定</td>
+</tr>
+<tr>
+<td><code>CheckTurnContinuation()</code></td>
+<td>ターン継続判定</td>
+</tr>
+<tr>
+<td><code>GetBallInHandPlayer()</code></td>
+<td>フリーボール権利者取得</td>
+</tr>
+<tr>
+<td><code>GetPlacementArea()</code></td>
+<td>手球配置可能領域取得</td>
+</tr>
+<tr>
+<td><code>CanPlaceCueBall(position)</code></td>
+<td>ルール上配置可能か判定</td>
+</tr>
+</tbody>
+</table>
+<h3 id="privateメソッド-5">Privateメソッド</h3>
+<table>
+<thead>
+<tr>
+<th>メソッド</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>setFoulResult()</code></td>
+<td>ファウル結果設定</td>
+</tr>
+<tr>
+<td><code>setTurnDecision()</code></td>
+<td>ターン判定結果設定</td>
+</tr>
+</tbody>
+</table>
+<p>RuleManagerは、配置位置がルール上の範囲に含まれるかを判定する。実際に他のボールと重ならないかなどの物理的検証はBallManagerが担当する。</p>
+<h2 id="88-uimanager">8.8 UIManager</h2>
+<h3 id="責務-8">責務</h3>
+<p>ゲーム画面に必要なUIを表示・更新する。</p>
+<h3 id="publicメソッド-9">Publicメソッド</h3>
+<table>
+<thead>
+<tr>
+<th>メソッド</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ShowTitle()</code></td>
+<td>タイトルUI</td>
+</tr>
+<tr>
+<td><code>ShowGameSettings()</code></td>
+<td>設定UI</td>
+</tr>
+<tr>
+<td><code>ShowTurnInfo()</code></td>
+<td>ターン情報</td>
+</tr>
+<tr>
+<td><code>ShowAimUI()</code></td>
+<td>照準UI</td>
+</tr>
+<tr>
+<td><code>ShowImpactPointUI()</code></td>
+<td>撞点UI</td>
+</tr>
+<tr>
+<td><code>ShowShotPowerUI()</code></td>
+<td>パワーゲージ</td>
+</tr>
+<tr>
+<td><code>ShowFreeBallUI()</code></td>
+<td>フリーボールUI</td>
+</tr>
+<tr>
+<td><code>ShowResult()</code></td>
+<td>勝敗UI</td>
+</tr>
+<tr>
+<td><code>UpdateUI()</code></td>
+<td>UI更新</td>
+</tr>
+<tr>
+<td><code>HideUI()</code></td>
+<td>UI非表示</td>
+</tr>
+</tbody>
+</table>
+<h2 id="89-physicsmanager">8.9 PhysicsManager</h2>
+<h3 id="責務-9">責務</h3>
+<p>物理演算の更新・衝突検出・衝突解決を統括する。</p>
+<h3 id="publicメソッド-10">Publicメソッド</h3>
+<table>
+<thead>
+<tr>
+<th>メソッド</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>UpdatePhysics(deltaTime)</code></td>
+<td>物理シミュレーション更新</td>
+</tr>
+<tr>
+<td><code>DetectCollisions()</code></td>
+<td>衝突検出</td>
+</tr>
+<tr>
+<td><code>ResolveCollisions()</code></td>
+<td>衝突解決</td>
+</tr>
+<tr>
+<td><code>CheckTriggers()</code></td>
+<td>Trigger判定</td>
+</tr>
+<tr>
+<td><code>AreAllBodiesSleeping()</code></td>
+<td>全物理Body停止判定</td>
+</tr>
+</tbody>
+</table>
+<h3 id="privateメソッド-6">Privateメソッド</h3>
+<table>
+<thead>
+<tr>
+<th>メソッド</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>setCollisionResponse()</code></td>
+<td>衝突応答処理</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h1 id="9-humancpu入力設計">9. Human・CPU入力設計</h1>
+<h2 id="91-設計方針">9.1 設計方針</h2>
+<p>CPUはショット情報を直接CueManagerに渡してショットを実行する方式にはしない。</p>
+<p>CPUManagerがゲーム状況を分析し、CPUInputDataを生成する。その入力値をInputManagerが受け取り、Human入力と同様の入力形式でGameStateNormalおよび関連Managerに提供する。</p>
+<p>CPUの照準移動・撞点変更・パワー調整・手球配置もゲーム上で可視化する。</p>
+<h2 id="92-inputmanager">9.2 InputManager</h2>
+<h3 id="フィールド-8">フィールド</h3>
+<table>
+<thead>
+<tr>
+<th>フィールド</th>
+<th>型</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>m_human_input</code></td>
+<td><code>HumanInput</code></td>
+<td>人間のデバイス入力</td>
+</tr>
+<tr>
+<td><code>m_cpu_input</code></td>
+<td><code>CPUInputData</code></td>
+<td>CPUが生成した入力</td>
+</tr>
+<tr>
+<td><code>m_input_type</code></td>
+<td><code>PlayerType</code></td>
+<td>現在の入力主体</td>
+</tr>
+</tbody>
+</table>
+<h3 id="publicメソッド-11">Publicメソッド</h3>
+<table>
+<thead>
+<tr>
+<th>メソッド</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Update()</code></td>
+<td>入力情報更新</td>
+</tr>
+<tr>
+<td><code>SetInputType(type)</code></td>
+<td>Human / CPU切り替え</td>
+</tr>
+<tr>
+<td><code>GetAimInput()</code></td>
+<td>照準入力取得</td>
+</tr>
+<tr>
+<td><code>GetImpactPointInput()</code></td>
+<td>撞点入力取得</td>
+</tr>
+<tr>
+<td><code>GetShotPowerInput()</code></td>
+<td>パワー入力取得</td>
+</tr>
+<tr>
+<td><code>GetCueBallPlacementInput()</code></td>
+<td>手球配置入力取得</td>
+</tr>
+<tr>
+<td><code>GetConfirmInput()</code></td>
+<td>確定入力取得</td>
+</tr>
+<tr>
+<td><code>GetCancelInput()</code></td>
+<td>キャンセル入力取得</td>
+</tr>
+<tr>
+<td><code>SetCPUInput(inputData)</code></td>
+<td>CPU入力設定</td>
+</tr>
+</tbody>
+</table>
+<h3 id="privateメソッド-7">Privateメソッド</h3>
+<table>
+<thead>
+<tr>
+<th>メソッド</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>setHumanInput()</code></td>
+<td>Human入力更新</td>
+</tr>
+<tr>
+<td><code>setCPUInput()</code></td>
+<td>CPU入力を内部入力に反映</td>
+</tr>
+<tr>
+<td><code>setActiveInput()</code></td>
+<td>入力主体を切り替え</td>
+</tr>
+</tbody>
+</table>
+<h2 id="93-humaninput">9.3 HumanInput</h2>
+<h3 id="責務-10">責務</h3>
+<p>キーボード・マウス・コントローラーから人間の操作を取得する。</p>
+<h3 id="publicメソッド-12">Publicメソッド</h3>
+<table>
+<thead>
+<tr>
+<th>メソッド</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GetAimInput()</code></td>
+<td>照準操作</td>
+</tr>
+<tr>
+<td><code>GetImpactPointInput()</code></td>
+<td>撞点操作</td>
+</tr>
+<tr>
+<td><code>GetShotPowerInput()</code></td>
+<td>パワー操作</td>
+</tr>
+<tr>
+<td><code>GetCueBallPlacementInput()</code></td>
+<td>手球配置</td>
+</tr>
+<tr>
+<td><code>GetConfirmInput()</code></td>
+<td>確定</td>
+</tr>
+<tr>
+<td><code>GetCancelInput()</code></td>
+<td>キャンセル</td>
+</tr>
+</tbody>
+</table>
+<h3 id="privateメソッド-8">Privateメソッド</h3>
+<table>
+<thead>
+<tr>
+<th>メソッド</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>setKeyboardInput()</code></td>
+<td>キーボード入力</td>
+</tr>
+<tr>
+<td><code>setMouseInput()</code></td>
+<td>マウス入力</td>
+</tr>
+<tr>
+<td><code>setControllerInput()</code></td>
+<td>コントローラー入力</td>
+</tr>
+</tbody>
+</table>
+<h2 id="94-cpuinputdata">9.4 CPUInputData</h2>
+<p>CPUが生成する入力目標をまとめるStruct。</p>
+<pre class="hljs"><code><div><span class="hljs-keyword">struct</span> <span class="hljs-title class_">CPUInputData</span>
+{
+    Vector2 m_aim_input;
+    Vector2 m_impact_point;
+    <span class="hljs-type">float</span> m_shot_power;
+    Vector3 m_cue_ball_position;
+    <span class="hljs-type">bool</span> m_confirm;
+    <span class="hljs-type">bool</span> m_cancel;
+};
+</div></code></pre>
+<table>
+<thead>
+<tr>
+<th>フィールド</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>m_aim_input</code></td>
+<td>照準移動入力</td>
+</tr>
+<tr>
+<td><code>m_impact_point</code></td>
+<td>撞点目標</td>
+</tr>
+<tr>
+<td><code>m_shot_power</code></td>
+<td>パワー目標値</td>
+</tr>
+<tr>
+<td><code>m_cue_ball_position</code></td>
+<td>手球配置目標</td>
+</tr>
+<tr>
+<td><code>m_confirm</code></td>
+<td>確定入力</td>
+</tr>
+<tr>
+<td><code>m_cancel</code></td>
+<td>キャンセル入力</td>
+</tr>
+</tbody>
+</table>
+<p>CPUInputDataは入力目標値であり、CPUが決定した最終ShotDataとは区別する。</p>
+<p>CPUは目標値に向かって徐々に入力することで、人間が操作しているような動きを表現する。</p>
+<hr>
+<h1 id="10-cpumanager">10. CPUManager</h1>
+<h2 id="101-責務">10.1 責務</h2>
+<p>CPUManagerはCPUプレイヤーのターンにおける状況判断・ショット選択・入力生成を統括する。</p>
+<p>CPUは現在のゲームModeやショット状況を確認し、Banking・BreakShot・FreeBallPlacement・NormalShotに応じた入力を生成する。</p>
+<p>CPUManagerは直接ショットを実行せず、InputManagerに入力を提供する。</p>
+<h2 id="102-フィールド">10.2 フィールド</h2>
+<table>
+<thead>
+<tr>
+<th>フィールド</th>
+<th>型</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>m_cpu_input_data</code></td>
+<td><code>CPUInputData</code></td>
+<td>CPUの入力目標</td>
+</tr>
+<tr>
+<td><code>m_cpu_skill</code></td>
+<td><code>CPUSkill</code></td>
+<td>CPUの技量</td>
+</tr>
+<tr>
+<td><code>m_current_decision</code></td>
+<td><code>CPUDecision</code></td>
+<td>現在の思考状況</td>
+</tr>
+</tbody>
+</table>
+<h2 id="103-publicメソッド">10.3 Publicメソッド</h2>
+<table>
+<thead>
+<tr>
+<th>メソッド</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Update(deltaTime)</code></td>
+<td>CPU入力更新</td>
+</tr>
+<tr>
+<td><code>StartCPUTurn()</code></td>
+<td>CPUターン開始</td>
+</tr>
+<tr>
+<td><code>AnalyzeSituation()</code></td>
+<td>現在状況分析</td>
+</tr>
+<tr>
+<td><code>GenerateShotPlan()</code></td>
+<td>ショット計画生成</td>
+</tr>
+<tr>
+<td><code>GenerateBankingInput()</code></td>
+<td>バンキング入力生成</td>
+</tr>
+<tr>
+<td><code>GenerateBreakInput()</code></td>
+<td>ブレイク入力生成</td>
+</tr>
+<tr>
+<td><code>GenerateFreeBallInput()</code></td>
+<td>フリーボール配置入力生成</td>
+</tr>
+<tr>
+<td><code>GenerateNormalShotInput()</code></td>
+<td>通常ショット入力生成</td>
+</tr>
+<tr>
+<td><code>IsInputComplete()</code></td>
+<td>CPU操作完了判定</td>
+</tr>
+</tbody>
+</table>
+<h2 id="104-privateメソッド">10.4 Privateメソッド</h2>
+<table>
+<thead>
+<tr>
+<th>メソッド</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>setDecision()</code></td>
+<td>CPUの行動状況を設定</td>
+</tr>
+<tr>
+<td><code>setTargetBall()</code></td>
+<td>ターゲット球選択</td>
+</tr>
+<tr>
+<td><code>setShotCandidate()</code></td>
+<td>ショット候補生成・評価</td>
+</tr>
+<tr>
+<td><code>setInputSequence()</code></td>
+<td>入力操作順序生成</td>
+</tr>
+<tr>
+<td><code>setSkillError()</code></td>
+<td>技量に応じた誤差反映</td>
+</tr>
+</tbody>
+</table>
+<h2 id="105-cpudecision">10.5 CPUDecision</h2>
+<pre class="hljs"><code><div><span class="hljs-keyword">enum class</span> <span class="hljs-title class_">CPUDecision</span>
+{
+    Banking,
+    BreakShot,
+    BallInHand,
+    NormalShot
+};
+</div></code></pre>
+<p>CPUManagerは状況を分類し、該当する入力生成処理を実行する。</p>
+<table>
+<thead>
+<tr>
+<th>状況</th>
+<th>CPUの行動</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Banking</td>
+<td>固定方向・固定撞点のバンキングパワー調整</td>
+</tr>
+<tr>
+<td>BreakShot</td>
+<td>手球位置・方向・撞点・パワーの決定</td>
+</tr>
+<tr>
+<td>BallInHand</td>
+<td>配置位置決定・配置入力</td>
+</tr>
+<tr>
+<td>NormalShot</td>
+<td>盤面分析・狙い球・ポケット・セーフティ選択</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h1 id="11-cpuの9-ballショットアルゴリズム">11. CPUの9 Ballショットアルゴリズム</h1>
+<h2 id="111-通常ショットの目的">11.1 通常ショットの目的</h2>
+<p>CPUの通常ショットでは、9 Ballの合法性を守りながら、9番ボールを落とすことを優先する。</p>
+<p>ただし、9番ボールを狙う場合も、最初に最小番号の的球へ合法的に接触する必要がある。</p>
+<p>CPUは以下の優先度を基本にショット候補を評価する。</p>
+<ol>
+<li>最小番号の的球への合法ファーストコンタクトを確保する。</li>
+<li>合法的な9番コンビネーション・キャノン・直接ポケット等の候補を探索する。</li>
+<li>9番を落とす成功率とリスクを評価する。</li>
+<li>9番を狙えない場合、最小番号の的球をポケットするショットを評価する。</li>
+<li>次のショットのための手球位置を評価する。</li>
+<li>ポケットが難しい場合、合法的なセーフティを評価する。</li>
+<li>評価結果とCPUの技量・性格に応じてショットを選択する。</li>
+</ol>
+<h2 id="112-cpuショット評価項目">11.2 CPUショット評価項目</h2>
+<table>
+<thead>
+<tr>
+<th>評価値</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>m_pocket_probability</code></td>
+<td>的球をポケットできる確率</td>
+</tr>
+<tr>
+<td><code>m_nine_ball_probability</code></td>
+<td>合法な経路で9番をポケットする確率</td>
+</tr>
+<tr>
+<td><code>m_position_score</code></td>
+<td>次のショットに向けた手球位置</td>
+</tr>
+<tr>
+<td><code>m_scratch_risk</code></td>
+<td>手球がポケットに落ちるリスク</td>
+</tr>
+<tr>
+<td><code>m_foul_risk</code></td>
+<td>ファウルリスク</td>
+</tr>
+<tr>
+<td><code>m_difficulty_score</code></td>
+<td>ショット難易度</td>
+</tr>
+<tr>
+<td><code>m_safety_score</code></td>
+<td>セーフティの有効度</td>
+</tr>
+</tbody>
+</table>
+<p>候補ショットの評価は、成功率・ポジション・9番狙いの価値・リスクを組み合わせて算出する。</p>
+<pre class="hljs"><code><div>Score =
+    PocketProbability * Weight
+  + NineBallProbability * Weight
+  + PositionScore * Weight
+  + SafetyScore * Weight
+  - ScratchRisk * Weight
+  - FoulRisk * Weight
+  - DifficultyPenalty * Weight
+</div></code></pre>
+<p>実際の係数はCPU難易度・性格・プレイテストに応じて調整する。</p>
+<h2 id="113-cpuの失敗再現">11.3 CPUの失敗再現</h2>
+<p>CPUは常に最適なShotDataを直接生成するのではなく、入力目標を生成し、技量に応じた入力誤差を反映する。</p>
+<h3 id="cpuskill">CPUSkill</h3>
+<pre class="hljs"><code><div><span class="hljs-keyword">struct</span> <span class="hljs-title class_">CPUSkill</span>
+{
+    <span class="hljs-type">float</span> m_aim_accuracy;
+    <span class="hljs-type">float</span> m_power_accuracy;
+    <span class="hljs-type">float</span> m_impact_accuracy;
+    <span class="hljs-type">float</span> m_decision_accuracy;
+    <span class="hljs-type">float</span> m_error_rate;
+    <span class="hljs-type">float</span> m_risk_tolerance;
+};
+</div></code></pre>
+<table>
+<thead>
+<tr>
+<th>フィールド</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>m_aim_accuracy</code></td>
+<td>照準の正確さ</td>
+</tr>
+<tr>
+<td><code>m_power_accuracy</code></td>
+<td>パワー調整の正確さ</td>
+</tr>
+<tr>
+<td><code>m_impact_accuracy</code></td>
+<td>撞点調整の正確さ</td>
+</tr>
+<tr>
+<td><code>m_decision_accuracy</code></td>
+<td>ショット選択の判断精度</td>
+</tr>
+<tr>
+<td><code>m_error_rate</code></td>
+<td>操作ミス発生率</td>
+</tr>
+<tr>
+<td><code>m_risk_tolerance</code></td>
+<td>高難易度ショットを選ぶ傾向</td>
+</tr>
+</tbody>
+</table>
+<h3 id="cpuの失敗例">CPUの失敗例</h3>
+<ul>
+<li>狙い方向が少しズレる。</li>
+<li>パワーが足りず、ポケットに届かない。</li>
+<li>パワーが強く、ポジションが悪くなる。</li>
+<li>撞点がズレて意図しない回転になる。</li>
+<li>成功率の低いコンビネーションを選択する。</li>
+<li>無理な9番狙いを選択する。</li>
+<li>セーフティを選択すべき場面で攻めて失敗する。</li>
+<li>フリーボール配置で次のショットに不利な位置を選ぶ。</li>
+</ul>
+<p>失敗は単なるランダム値ではなく、CPUの技量・判断・入力操作の過程に反映する。</p>
+<h2 id="114-cpu入力の可視化">11.4 CPU入力の可視化</h2>
+<p>CPUの入力はHumanと同じ操作経路を利用するため、以下の操作をゲーム内で再現できる。</p>
+<ul>
+<li>照準を徐々に動かす。</li>
+<li>狙いを微調整する。</li>
+<li>撞点UIを操作する。</li>
+<li>パワーゲージを調整する。</li>
+<li>手球配置時に手球を移動させる。</li>
+<li>Confirmを入力してショットを確定する。</li>
+</ul>
+<p>CPUは一度に完成したShotDataを設定するのではなく、入力値を段階的に変更して最終的なショットを完成させる。</p>
+<hr>
+<h1 id="12-actorcomponent設計">12. Actor・Component設計</h1>
+<h2 id="121-actor">12.1 Actor</h2>
+<p>ゲーム内オブジェクトの共通基底クラス。</p>
+<h3 id="フィールド-9">フィールド</h3>
+<table>
+<thead>
+<tr>
+<th>フィールド</th>
+<th>型</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>m_components</code></td>
+<td><code>Component*</code></td>
+<td>所有Component一覧</td>
+</tr>
+</tbody>
+</table>
+<h3 id="publicメソッド-13">Publicメソッド</h3>
+<table>
+<thead>
+<tr>
+<th>メソッド</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Initialize()</code></td>
+<td>Actor初期化</td>
+</tr>
+<tr>
+<td><code>Update(deltaTime)</code></td>
+<td>Actor更新</td>
+</tr>
+<tr>
+<td><code>AddComponent(component)</code></td>
+<td>Component追加</td>
+</tr>
+<tr>
+<td><code>GetComponent(type)</code></td>
+<td>Component取得</td>
+</tr>
+<tr>
+<td><code>RemoveComponent(component)</code></td>
+<td>Component削除</td>
+</tr>
+<tr>
+<td><code>Destroy()</code></td>
+<td>Actor破棄</td>
+</tr>
+</tbody>
+</table>
+<h2 id="122-ballactor">12.2 BallActor</h2>
+<p>個々のボールの状態を管理する。</p>
+<h3 id="フィールド-10">フィールド</h3>
+<table>
+<thead>
+<tr>
+<th>フィールド</th>
+<th>型</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>m_ball_id</code></td>
+<td><code>int</code></td>
+<td>ボール番号</td>
+</tr>
+<tr>
+<td><code>m_ball_type</code></td>
+<td><code>BallType</code></td>
+<td>CueBall / ObjectBall</td>
+</tr>
+<tr>
+<td><code>m_is_pocketed</code></td>
+<td><code>bool</code></td>
+<td>ポケット状態</td>
+</tr>
+</tbody>
+</table>
+<p>位置・回転・速度はComponentを通じて取得・更新する。</p>
+<h3 id="publicメソッド-14">Publicメソッド</h3>
+<table>
+<thead>
+<tr>
+<th>メソッド</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SetPocketed()</code></td>
+<td>ポケット状態設定</td>
+</tr>
+<tr>
+<td><code>ResetBall()</code></td>
+<td>初期状態に戻す</td>
+</tr>
+<tr>
+<td><code>IsStopped()</code></td>
+<td>停止状態取得</td>
+</tr>
+</tbody>
+</table>
+<h2 id="123-cueactor">12.3 CueActor</h2>
+<p>キュー本体の動作を管理する。</p>
+<h3 id="publicメソッド-15">Publicメソッド</h3>
+<table>
+<thead>
+<tr>
+<th>メソッド</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SetPosition()</code></td>
+<td>キュー位置設定</td>
+</tr>
+<tr>
+<td><code>SetDirection()</code></td>
+<td>キュー方向設定</td>
+</tr>
+<tr>
+<td><code>PullBack()</code></td>
+<td>引き動作</td>
+</tr>
+<tr>
+<td><code>Strike()</code></td>
+<td>突き動作</td>
+</tr>
+<tr>
+<td><code>PlayShotAnimation()</code></td>
+<td>ショット演出</td>
+</tr>
+</tbody>
+</table>
+<h2 id="124-tableactor">12.4 TableActor</h2>
+<p>ビリヤード台のActor。</p>
+<h3 id="主な機能">主な機能</h3>
+<ul>
+<li>テーブルの位置・回転</li>
+<li>テーブルモデル</li>
+<li>テーブル形状</li>
+<li>Componentによる衝突設定</li>
+</ul>
+<h2 id="125-pocketactor">12.5 PocketActor</h2>
+<p>ポケットのActor。</p>
+<h3 id="フィールド-11">フィールド</h3>
+<table>
+<thead>
+<tr>
+<th>フィールド</th>
+<th>型</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>m_pocket_id</code></td>
+<td><code>int</code></td>
+<td>ポケットID</td>
+</tr>
+</tbody>
+</table>
+<h3 id="publicメソッド-16">Publicメソッド</h3>
+<table>
+<thead>
+<tr>
+<th>メソッド</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>DetectBallEntry()</code></td>
+<td>ボール進入判定</td>
+</tr>
+</tbody>
+</table>
+<h2 id="126-component">12.6 Component</h2>
+<p>Actorに機能を追加する基底クラス。</p>
+<h3 id="フィールド-12">フィールド</h3>
+<table>
+<thead>
+<tr>
+<th>フィールド</th>
+<th>型</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>m_owner</code></td>
+<td><code>Actor*</code></td>
+<td>所有Actor</td>
+</tr>
+</tbody>
+</table>
+<h3 id="publicメソッド-17">Publicメソッド</h3>
+<table>
+<thead>
+<tr>
+<th>メソッド</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Initialize()</code></td>
+<td>初期化</td>
+</tr>
+<tr>
+<td><code>Update(deltaTime)</code></td>
+<td>Component更新</td>
+</tr>
+<tr>
+<td><code>OnAttach(owner)</code></td>
+<td>Actorへの追加時</td>
+</tr>
+<tr>
+<td><code>OnDetach()</code></td>
+<td>Actorからの削除時</td>
+</tr>
+</tbody>
+</table>
+<h2 id="127-transformcomponent">12.7 TransformComponent</h2>
+<p>位置・回転・スケールを管理する。</p>
+<h3 id="フィールド-13">フィールド</h3>
+<table>
+<thead>
+<tr>
+<th>フィールド</th>
+<th>型</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>m_position</code></td>
+<td><code>Vector3</code></td>
+<td>座標</td>
+</tr>
+<tr>
+<td><code>m_rotation</code></td>
+<td><code>Quaternion</code></td>
+<td>回転</td>
+</tr>
+<tr>
+<td><code>m_scale</code></td>
+<td><code>Vector3</code></td>
+<td>スケール</td>
+</tr>
+</tbody>
+</table>
+<h3 id="publicメソッド-18">Publicメソッド</h3>
+<table>
+<thead>
+<tr>
+<th>メソッド</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SetPosition()</code></td>
+<td>位置設定</td>
+</tr>
+<tr>
+<td><code>SetRotation()</code></td>
+<td>回転設定</td>
+</tr>
+<tr>
+<td><code>SetScale()</code></td>
+<td>スケール設定</td>
+</tr>
+<tr>
+<td><code>GetTransform()</code></td>
+<td>Transform取得</td>
+</tr>
+</tbody>
+</table>
+<h2 id="128-rigidbodycomponent">12.8 RigidBodyComponent</h2>
+<p>物理挙動に必要な情報を保持する。</p>
+<h3 id="フィールド-14">フィールド</h3>
+<table>
+<thead>
+<tr>
+<th>フィールド</th>
+<th>型</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>m_mass</code></td>
+<td><code>float</code></td>
+<td>質量</td>
+</tr>
+<tr>
+<td><code>m_velocity</code></td>
+<td><code>Vector3</code></td>
+<td>速度</td>
+</tr>
+<tr>
+<td><code>m_angular_velocity</code></td>
+<td><code>Vector3</code></td>
+<td>角速度</td>
+</tr>
+<tr>
+<td><code>m_is_kinematic</code></td>
+<td><code>bool</code></td>
+<td>運動制御方式</td>
+</tr>
+<tr>
+<td><code>m_is_sleeping</code></td>
+<td><code>bool</code></td>
+<td>Sleep状態</td>
+</tr>
+</tbody>
+</table>
+<h3 id="publicメソッド-19">Publicメソッド</h3>
+<table>
+<thead>
+<tr>
+<th>メソッド</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ApplyForce()</code></td>
+<td>力の適用</td>
+</tr>
+<tr>
+<td><code>ApplyImpulse()</code></td>
+<td>力積の適用</td>
+</tr>
+<tr>
+<td><code>SetVelocity()</code></td>
+<td>速度設定</td>
+</tr>
+<tr>
+<td><code>SetAngularVelocity()</code></td>
+<td>角速度設定</td>
+</tr>
+<tr>
+<td><code>Sleep()</code></td>
+<td>物理計算停止</td>
+</tr>
+<tr>
+<td><code>WakeUp()</code></td>
+<td>物理計算再開</td>
+</tr>
+</tbody>
+</table>
+<h2 id="129-collidercomponent">12.9 ColliderComponent</h2>
+<p>衝突形状と判定設定を保持する。</p>
+<h3 id="フィールド-15">フィールド</h3>
+<table>
+<thead>
+<tr>
+<th>フィールド</th>
+<th>型</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>m_collider_type</code></td>
+<td><code>ColliderType</code></td>
+<td>形状種別</td>
+</tr>
+<tr>
+<td><code>m_radius</code></td>
+<td><code>float</code></td>
+<td>半径</td>
+</tr>
+<tr>
+<td><code>m_size</code></td>
+<td><code>Vector3</code></td>
+<td>サイズ</td>
+</tr>
+<tr>
+<td><code>m_is_trigger</code></td>
+<td><code>bool</code></td>
+<td>Trigger判定</td>
+</tr>
+</tbody>
+</table>
+<h3 id="publicメソッド-20">Publicメソッド</h3>
+<table>
+<thead>
+<tr>
+<th>メソッド</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SetCollisionEnabled()</code></td>
+<td>衝突有効・無効</td>
+</tr>
+<tr>
+<td><code>SetTrigger()</code></td>
+<td>Trigger設定</td>
+</tr>
+<tr>
+<td><code>GetShape()</code></td>
+<td>形状取得</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h1 id="13-ゲーム全体フロー">13. ゲーム全体フロー</h1>
+<h2 id="131-state遷移図">13.1 State遷移図</h2>
+<pre><code class="language-mermaid"><div class="mermaid">stateDiagram-v2
+    [*] --> Title
+
+    Title --> GameSettings : Start
+    GameSettings --> Normal : Start Game
+    GameSettings --> Title : Back
+
+    Normal --> Result : Game End
+
+    Result --> GameSettings : Rematch
+    Result --> Title : Title
+
+    Config --> Title : Back
+</div></code></pre>
+<h2 id="132-ゲーム全体のフローチャート">13.2 ゲーム全体のフローチャート</h2>
+<pre><code class="language-mermaid"><div class="mermaid">flowchart TD
+    A[Title] --> B[GameSettings]
+    B --> C[Player / Rule / FirstPlayer設定]
+    C --> D{Bankingを行う?}
+    D -->|Yes| E[Banking]
+    E --> F[先攻決定]
+    D -->|No| G[先攻直接決定]
+    F --> H[ゲーム初期化]
+    G --> H
+
+    H --> I[BreakShot]
+    I --> J[共通ショット設定]
+    J --> K[Shooting]
+    K --> L[BallMoving]
+    L --> M[Judging]
+
+    M --> N{ゲーム終了?}
+    N -->|Yes| O[Result]
+    N -->|No| P{ファウル?}
+
+    P -->|Yes| Q[BallInHand権利付与]
+    Q --> R[FreeBallPlacement]
+    R --> S[配置検証]
+    S -->|不正| R
+    S -->|確定| T[NormalShot]
+
+    P -->|No| U{ターン継続?}
+    U -->|Yes| T
+    U -->|No| V[TurnChange]
+    V --> W[次プレイヤー設定]
+    W --> T
+
+    T --> X[共通ショット設定]
+    X --> K
+
+    O --> Y{Rematch?}
+    Y -->|Yes| B
+    Y -->|No| A
+</div></code></pre>
+<hr>
+<h1 id="14-ショット設定の共通制御">14. ショット設定の共通制御</h1>
+<h2 id="141-共通工程">14.1 共通工程</h2>
+<p>ショット設定は <code>GameStateNormal</code> 内で次の工程を管理する。</p>
+<pre class="hljs"><code><div><span class="hljs-keyword">enum class</span> <span class="hljs-title class_">ShotSetupStep</span>
+{
+    CueBallPlacement,
+    Aiming,
+    ImpactPoint,
+    ShotPower,
+    Complete
+};
+</div></code></pre>
+<p>工程の順番は固定し、<code>ShotSetupConfig</code> によって実行・スキップを制御する。</p>
+<h2 id="142-設定例">14.2 設定例</h2>
+<h3 id="banking">Banking</h3>
+<pre class="hljs"><code><div>ShotSetupConfig config =
+{
+    <span class="hljs-literal">false</span>,  <span class="hljs-comment">// m_need_cue_ball_placement</span>
+    <span class="hljs-literal">false</span>,  <span class="hljs-comment">// m_need_aiming</span>
+    <span class="hljs-literal">false</span>,  <span class="hljs-comment">// m_need_impact_point</span>
+    <span class="hljs-literal">true</span>    <span class="hljs-comment">// m_need_shot_power</span>
+};
+</div></code></pre>
+<h3 id="break">Break</h3>
+<pre class="hljs"><code><div>ShotSetupConfig config =
+{
+    <span class="hljs-literal">true</span>,   <span class="hljs-comment">// m_need_cue_ball_placement</span>
+    <span class="hljs-literal">true</span>,   <span class="hljs-comment">// m_need_aiming</span>
+    <span class="hljs-literal">true</span>,   <span class="hljs-comment">// m_need_impact_point</span>
+    <span class="hljs-literal">true</span>    <span class="hljs-comment">// m_need_shot_power</span>
+};
+</div></code></pre>
+<h3 id="normal">Normal</h3>
+<pre class="hljs"><code><div>ShotSetupConfig config =
+{
+    <span class="hljs-literal">false</span>,  <span class="hljs-comment">// m_need_cue_ball_placement</span>
+    <span class="hljs-literal">true</span>,   <span class="hljs-comment">// m_need_aiming</span>
+    <span class="hljs-literal">true</span>,   <span class="hljs-comment">// m_need_impact_point</span>
+    <span class="hljs-literal">true</span>    <span class="hljs-comment">// m_need_shot_power</span>
+};
+</div></code></pre>
+<h2 id="143-共通工程のシーケンス図">14.3 共通工程のシーケンス図</h2>
+<pre><code class="language-mermaid"><div class="mermaid">sequenceDiagram
+    participant Normal as GameStateNormal
+    participant Input as InputManager
+    participant Cue as CueManager
+    participant UI as UIManager
+
+    Normal->>Normal: setShotSetupConfig(ShotType)
+    Normal->>Normal: setSetupStep(CueBallPlacement)
+
+    loop 工程を完了するまで
+        Normal->>Normal: 現在工程の有効・無効確認
+
+        alt CueBallPlacementが有効
+            Normal->>Input: GetCueBallPlacementInput()
+            Normal->>UI: ShowFreeBallUI / PlacementUI
+            Normal->>Normal: 配置確定待ち
+        else Aimingが有効
+            Normal->>Input: GetAimInput()
+            Normal->>Cue: SetAimDirection()
+            Normal->>UI: ShowAimUI()
+        else ImpactPointが有効
+            Normal->>Input: GetImpactPointInput()
+            Normal->>Cue: SetImpactPoint()
+            Normal->>UI: ShowImpactPointUI()
+        else ShotPowerが有効
+            Normal->>Input: GetShotPowerInput()
+            Normal->>Cue: SetShotPower()
+            Normal->>UI: ShowShotPowerUI()
+        else 工程が無効
+            Normal->>Normal: advanceSetupStep()
+        end
+
+        Normal->>Input: GetConfirmInput()
+        Input-->>Normal: Confirm状態
+
+        Normal->>Normal: advanceSetupStep()
+    end
+
+    Normal->>Cue: BuildShotData()
+    Cue-->>Normal: ShotData
+    Normal->>Normal: setMode(Shooting)
+</div></code></pre>
+<h2 id="144-ショット別の工程フロー">14.4 ショット別の工程フロー</h2>
+<pre><code class="language-mermaid"><div class="mermaid">flowchart TD
+    A[StartShotSetup] --> B{ShotType}
+
+    B -->|Banking| C[Banking Config]
+    C --> C1[ShotPower]
+    C1 --> Z[Complete]
+
+    B -->|Break| D[Break Config]
+    D --> D1[CueBallPlacement]
+    D1 --> D2[Aiming]
+    D2 --> D3[ImpactPoint]
+    D3 --> D4[ShotPower]
+    D4 --> Z
+
+    B -->|Normal| E[Normal Config]
+    E --> E1[Aiming]
+    E1 --> E2[ImpactPoint]
+    E2 --> E3[ShotPower]
+    E3 --> Z
+
+    Z --> F[Shooting]
+</div></code></pre>
+<hr>
+<h1 id="15-bankingのシーケンス">15. Bankingのシーケンス</h1>
+<h2 id="151-bankingの処理">15.1 Bankingの処理</h2>
+<p>Bankingは先攻を決定するためのショットである。</p>
+<p>方向と撞点は固定されており、プレイヤーはShotPowerのみ調整する。</p>
+<p>2人がそれぞれバンキングを行い、RuleManagerが結果を比較して先攻を決定する。</p>
+<pre><code class="language-mermaid"><div class="mermaid">sequenceDiagram
+    participant Normal as GameStateNormal
+    participant Player as PlayerManager
+    participant Input as InputManager
+    participant Cue as CueManager
+    participant Physics as PhysicsManager
+    participant Ball as BallManager
+    participant Rule as RuleManager
+    participant UI as UIManager
+
+    Normal->>Normal: setMode(Banking)
+    Normal->>Normal: setShotType(Banking)
+    Normal->>Normal: setShotSetupConfig(Banking)
+    Normal->>Cue: 固定方向・固定撞点を設定
+
+    loop Bankingを各プレイヤーに実行
+        Normal->>Player: GetCurrentPlayer()
+        Normal->>Input: SetInputType(Human / CPU)
+        Normal->>Input: GetShotPowerInput()
+        Input-->>Normal: ShotPower
+        Normal->>Cue: SetShotPower()
+        Normal->>Input: GetConfirmInput()
+        Input-->>Normal: Confirm
+        Normal->>Cue: BuildShotData()
+        Normal->>Cue: ExecuteShot()
+        Normal->>Physics: UpdatePhysics()
+        Normal->>Ball: AreAllBallsStopped()
+        Ball-->>Normal: Stop状態
+        Normal->>Rule: Banking結果取得
+    end
+
+    Rule-->>Normal: BankingWinner
+    Normal->>Player: SetFirstPlayer()
+    Normal->>UI: 先攻表示
+</div></code></pre>
+<hr>
+<h1 id="16-breakshotのシーケンス">16. BreakShotのシーケンス</h1>
+<h2 id="161-breakshotの処理">16.1 BreakShotの処理</h2>
+<p>BreakShotは以下すべての工程を実行する。</p>
+<ol>
+<li>手球配置</li>
+<li>Aiming</li>
+<li>ImpactPoint</li>
+<li>ShotPower</li>
+<li>Shooting</li>
+</ol>
+<pre><code class="language-mermaid"><div class="mermaid">sequenceDiagram
+    participant Normal as GameStateNormal
+    participant Input as InputManager
+    participant Ball as BallManager
+    participant Cue as CueManager
+    participant Camera as CameraManager
+    participant UI as UIManager
+    participant Physics as PhysicsManager
+
+    Normal->>Normal: setMode(BreakShot)
+    Normal->>Normal: setShotType(Break)
+    Normal->>Normal: setShotSetupConfig(Break)
+
+    Normal->>Camera: SetCameraMode(AimingView)
+
+    Normal->>Input: GetCueBallPlacementInput()
+    Input-->>Normal: Position
+    Normal->>Ball: CanPlaceCueBall(Position)
+    Ball-->>Normal: Valid
+    Normal->>Ball: SetCueBallPosition(Position)
+
+    Normal->>Input: GetAimInput()
+    Input-->>Normal: AimDirection
+    Normal->>Cue: SetAimDirection()
+    Normal->>UI: ShowAimUI()
+
+    Normal->>Input: GetImpactPointInput()
+    Input-->>Normal: ImpactPoint
+    Normal->>Cue: SetImpactPoint()
+    Normal->>UI: ShowImpactPointUI()
+
+    Normal->>Input: GetShotPowerInput()
+    Input-->>Normal: ShotPower
+    Normal->>Cue: SetShotPower()
+    Normal->>UI: ShowShotPowerUI()
+
+    Normal->>Input: GetConfirmInput()
+    Input-->>Normal: Confirm
+
+    Normal->>Cue: BuildShotData()
+    Cue-->>Normal: ShotData
+    Normal->>Cue: ExecuteShot()
+    Normal->>Physics: UpdatePhysics()
+    Normal->>Normal: setMode(BallMoving)
+</div></code></pre>
+<hr>
+<h1 id="17-normalshotのシーケンス">17. NormalShotのシーケンス</h1>
+<h2 id="171-normalshotの処理">17.1 NormalShotの処理</h2>
+<p>通常ショットでは手球配置を行わず、以下の工程を実行する。</p>
+<ol>
+<li>Aiming</li>
+<li>ImpactPoint</li>
+<li>ShotPower</li>
+<li>Shooting</li>
+</ol>
+<p>CPUの場合はCPUManagerが状況分析を行い、InputManagerを介して同じ操作工程を進行する。</p>
+<pre><code class="language-mermaid"><div class="mermaid">sequenceDiagram
+    participant Normal as GameStateNormal
+    participant Player as PlayerManager
+    participant CPU as CPUManager
+    participant Input as InputManager
+    participant Cue as CueManager
+    participant Ball as BallManager
+    participant Rule as RuleManager
+    participant UI as UIManager
+
+    Normal->>Player: GetCurrentPlayer()
+    Player-->>Normal: CurrentPlayer
+
+    alt Human
+        Normal->>Input: SetInputType(Human)
+    else CPU
+        Normal->>CPU: StartCPUTurn()
+        CPU->>Ball: GetAllBalls()
+        CPU->>Rule: ルール情報取得
+        CPU->>CPU: AnalyzeSituation()
+        CPU->>CPU: GenerateShotPlan()
+        CPU->>Input: SetCPUInput()
+        Normal->>Input: SetInputType(CPU)
+    end
+
+    Normal->>Normal: setMode(NormalShot)
+    Normal->>Normal: setShotType(Normal)
+    Normal->>Normal: setShotSetupConfig(Normal)
+
+    loop 共通設定工程
+        Normal->>Input: GetAimInput()
+        Input-->>Normal: Aim
+        Normal->>Cue: SetAimDirection()
+        Normal->>UI: ShowAimUI()
+
+        Normal->>Input: GetImpactPointInput()
+        Input-->>Normal: Impact
+        Normal->>Cue: SetImpactPoint()
+        Normal->>UI: ShowImpactPointUI()
+
+        Normal->>Input: GetShotPowerInput()
+        Input-->>Normal: Power
+        Normal->>Cue: SetShotPower()
+        Normal->>UI: ShowShotPowerUI()
+
+        Normal->>Input: GetConfirmInput()
+        Input-->>Normal: Confirm
+    end
+
+    Normal->>Cue: BuildShotData()
+    Cue-->>Normal: ShotData
+    Normal->>Cue: ExecuteShot()
+    Normal->>Normal: setMode(BallMoving)
+</div></code></pre>
+<hr>
+<h1 id="18-フリーボールballinhandのシーケンス">18. フリーボール（BallInHand）のシーケンス</h1>
+<h2 id="181-フリーボールの発生">18.1 フリーボールの発生</h2>
+<p>ファウル判定時にRuleManagerがフリーボール権利を判定する。</p>
+<p>権利を得たプレイヤーをPlayerManagerで設定し、GameStateNormalはFreeBallPlacementへ移行する。</p>
+<p>FreeBallPlacementはショット種別ではなくゲーム進行Modeである。</p>
+<h2 id="182-フリーボール配置フロー">18.2 フリーボール配置フロー</h2>
+<pre><code class="language-mermaid"><div class="mermaid">flowchart TD
+    A[Judging] --> B{Foul?}
+    B -->|No| C[勝敗・ターン判定]
+    B -->|Yes| D[BallInHand権利判定]
+    D --> E[権利者設定]
+    E --> F[FreeBallPlacement]
+    F --> G[手球位置入力]
+    G --> H{配置可能?}
+    H -->|No| G
+    H -->|Yes| I[配置確定]
+    I --> J[NormalShot]
+    J --> K[Aiming]
+    K --> L[ImpactPoint]
+    L --> M[ShotPower]
+    M --> N[Shooting]
+</div></code></pre>
+<h2 id="183-フリーボール配置のシーケンス">18.3 フリーボール配置のシーケンス</h2>
+<pre><code class="language-mermaid"><div class="mermaid">sequenceDiagram
+    participant Normal as GameStateNormal
+    participant Rule as RuleManager
+    participant Player as PlayerManager
+    participant Input as InputManager
+    participant Ball as BallManager
+    participant UI as UIManager
+    participant CPU as CPUManager
+
+    Normal->>Rule: JudgeShot(ShotData)
+    Rule-->>Normal: ShotResult(IsFoul)
+
+    alt ファウル
+        Normal->>Rule: GetBallInHandPlayer()
+        Rule-->>Normal: BallInHand対象
+        Normal->>Player: 権利者を設定
+        Normal->>Normal: setMode(FreeBallPlacement)
+        Normal->>UI: ShowFreeBallUI()
+
+        alt Human
+            Normal->>Input: GetCueBallPlacementInput()
+            Input-->>Normal: PlacementPosition
+        else CPU
+            Normal->>CPU: GenerateFreeBallInput()
+            CPU->>Ball: GetAllBalls()
+            CPU->>Rule: GetPlacementArea()
+            CPU->>CPU: 配置位置選択
+            CPU->>Input: SetCPUInput()
+            Normal->>Input: GetCueBallPlacementInput()
+            Input-->>Normal: PlacementPosition
+        end
+
+        Normal->>Rule: CanPlaceCueBall(Position)
+        Rule-->>Normal: RuleValid
+        Normal->>Ball: CanPlaceCueBall(Position)
+        Ball-->>Normal: PhysicsValid
+
+        alt 配置可能
+            Normal->>Input: GetConfirmInput()
+            Input-->>Normal: Confirm
+            Normal->>Ball: SetCueBallPosition(Position)
+            Normal->>Normal: setMode(NormalShot)
+            Normal->>Normal: setShotSetupConfig(Normal)
+        else 配置不可能
+            Normal->>UI: 配置エラー表示
+            Normal->>Input: 次の位置入力
+        end
+    end
+</div></code></pre>
+<hr>
+<h1 id="19-cpuの入力生成フロー">19. CPUの入力生成フロー</h1>
+<h2 id="191-cpuの共通処理">19.1 CPUの共通処理</h2>
+<p>CPUManagerは現在のGameStateNormalのModeとPlayer情報を参照して状況を分類する。</p>
+<table>
+<thead>
+<tr>
+<th>状況</th>
+<th>CPUManager処理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Banking</td>
+<td>BankingInput生成</td>
+</tr>
+<tr>
+<td>BreakShot</td>
+<td>BreakInput生成</td>
+</tr>
+<tr>
+<td>FreeBallPlacement</td>
+<td>FreeBallInput生成</td>
+</tr>
+<tr>
+<td>NormalShot</td>
+<td>NormalShotInput生成</td>
+</tr>
+</tbody>
+</table>
+<p>CPUManagerが生成した入力はInputManagerへ渡される。</p>
+<h2 id="192-cpu状況判断シーケンス">19.2 CPU状況判断シーケンス</h2>
+<pre><code class="language-mermaid"><div class="mermaid">sequenceDiagram
+    participant Normal as GameStateNormal
+    participant Player as PlayerManager
+    participant CPU as CPUManager
+    participant Ball as BallManager
+    participant Rule as RuleManager
+    participant Input as InputManager
+
+    Normal->>Player: GetCurrentPlayer()
+    Player-->>Normal: PlayerType
+
+    alt CPUプレイヤー
+        Normal->>CPU: AnalyzeSituation()
+
+        CPU->>Normal: GetCurrentMode()
+        CPU->>Ball: GetAllBalls()
+        CPU->>Rule: GetRuleState()
+
+        alt Banking
+            CPU->>CPU: GenerateBankingInput()
+        else BreakShot
+            CPU->>CPU: GenerateBreakInput()
+        else BallInHand
+            CPU->>CPU: GenerateFreeBallInput()
+        else NormalShot
+            CPU->>CPU: GenerateNormalShotInput()
+        end
+
+        CPU->>Input: SetCPUInput(CPUInputData)
+        Normal->>Input: GetInput()
+        Input-->>Normal: CPU操作入力
+    end
+</div></code></pre>
+<hr>
+<h1 id="20-cpu通常ショットのアルゴリズム">20. CPU通常ショットのアルゴリズム</h1>
+<h2 id="201-盤面分析">20.1 盤面分析</h2>
+<p>CPUManagerはBallManagerから盤面を取得し、ポケット済みのボールを除外する。</p>
+<p>次に、残っている的球の中から最小番号のボールを特定する。</p>
+<p>この最小番号の的球への合法的なファーストコンタクトを前提として、ショット候補を生成する。</p>
+<h2 id="202-ショット候補の種類">20.2 ショット候補の種類</h2>
+<ul>
+<li>最小番号の的球を直接ポケットするショット</li>
+<li>最小番号の的球を合法的に最初に当て、9番をコンビネーション等でポケットするショット</li>
+<li>キャノンなど合法的な複数球接触を利用したショット</li>
+<li>次のショットに有利な手球位置を作るショット</li>
+<li>セーフティショット</li>
+</ul>
+<h2 id="203-cpuショット評価フロー">20.3 CPUショット評価フロー</h2>
+<pre><code class="language-mermaid"><div class="mermaid">flowchart TD
+    A[CPU通常ターン] --> B[盤面情報取得]
+    B --> C[ポケット済み球を除外]
+    C --> D[最小番号の的球を取得]
+    D --> E[ショット候補生成]
+
+    E --> F[合法ファーストコンタクト検証]
+    F --> G{合法?}
+    G -->|No| E
+    G -->|Yes| H[ポケット成功率評価]
+
+    H --> I[9番コンビネーション候補評価]
+    I --> J[手球位置評価]
+    J --> K[スクラッチ・ファウルリスク評価]
+    K --> L[セーフティ候補評価]
+    L --> M[候補スコア算出]
+
+    M --> N[CPU技量・性格を適用]
+    N --> O[ショット候補を選択]
+    O --> P[Aim / Impact / Power目標生成]
+    P --> Q[入力誤差を適用]
+    Q --> R[CPUInputData生成]
+    R --> S[InputManagerへ入力]
+    S --> T[共通ショット設定]
+    T --> U[Shooting]
+</div></code></pre>
+<h2 id="204-cpu難易度">20.4 CPU難易度</h2>
+<p>難易度によって、判断精度と操作精度を変化させる。</p>
+<table>
+<thead>
+<tr>
+<th>難易度</th>
+<th>特徴</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Easy</td>
+<td>簡単なショットを選びやすい。方向・パワー・撞点の誤差が大きい</td>
+</tr>
+<tr>
+<td>Normal</td>
+<td>成功率と位置取りをある程度評価。一定のミスが発生</td>
+</tr>
+<tr>
+<td>Hard</td>
+<td>合法的な9番狙い・コンビネーション・位置取りを高精度で評価。操作誤差は小さいが失敗も起こる</td>
+</tr>
+</tbody>
+</table>
+<p>CPUが完全な最適解を選ぶとは限らない。難易度や性格によってリスクを取る判断、誤ったショット選択、入力誤差を発生させる。</p>
+<hr>
+<h1 id="21-shootingballmovingjudging">21. Shooting・BallMoving・Judging</h1>
+<h2 id="211-shooting">21.1 Shooting</h2>
+<h3 id="処理手順">処理手順</h3>
+<ol>
+<li>GameStateNormalがShootingに移行する。</li>
+<li>CueManagerが現在のShotDataを構築する。</li>
+<li>BallManagerから手球を取得する。</li>
+<li>ShotDataに基づいて力積・回転等を計算する。</li>
+<li>RigidBodyComponentに物理的な作用を適用する。</li>
+<li>CueActorがショットアニメーションを行う。</li>
+<li>GameStateNormalがBallMovingに移行する。</li>
+</ol>
+<h2 id="212-ballmoving">21.2 BallMoving</h2>
+<h3 id="処理手順-1">処理手順</h3>
+<ol>
+<li>PhysicsManagerが物理演算を更新する。</li>
+<li>ボール同士・ボールとテーブル等の衝突を検出する。</li>
+<li>衝突を解決する。</li>
+<li>PocketActorのTrigger判定を処理する。</li>
+<li>BallManagerが全ボールの停止状態を監視する。</li>
+<li>全ボール停止後、Judgingへ移行する。</li>
+</ol>
+<h2 id="213-judging">21.3 Judging</h2>
+<h3 id="処理手順-2">処理手順</h3>
+<ol>
+<li>BallManagerから全ボールの状態を取得。</li>
+<li>RuleManagerがファウルを判定。</li>
+<li>ポケットされたボールを確認。</li>
+<li>9番ボールによる勝利条件を確認。</li>
+<li>ファウル時はBallInHand権利を判定・設定。</li>
+<li>勝敗が成立した場合GameEndへ移行。</li>
+<li>勝敗が未確定の場合ターン継続判定。</li>
+<li>同一プレイヤー続行またはプレイヤー交代を決定。</li>
+</ol>
+<hr>
+<h1 id="22-shootingballmovingjudgingのシーケンス図">22. Shooting・BallMoving・Judgingのシーケンス図</h1>
+<pre><code class="language-mermaid"><div class="mermaid">sequenceDiagram
+    participant Normal as GameStateNormal
+    participant Cue as CueManager
+    participant Ball as BallManager
+    participant Physics as PhysicsManager
+    participant Rule as RuleManager
+    participant Player as PlayerManager
+    participant UI as UIManager
+
+    Normal->>Normal: setMode(Shooting)
+    Normal->>Cue: BuildShotData()
+    Cue-->>Normal: ShotData
+    Normal->>Ball: GetCueBall()
+    Ball-->>Normal: CueBall
+    Normal->>Cue: ExecuteShot(ShotData)
+    Cue->>Physics: 力積・回転を適用
+
+    Normal->>Normal: setMode(BallMoving)
+
+    loop 全ボールが停止するまで
+        Physics->>Physics: UpdatePhysics()
+        Physics->>Physics: DetectCollisions()
+        Physics->>Physics: ResolveCollisions()
+        Physics->>Physics: CheckTriggers()
+        Normal->>Ball: AreAllBallsStopped()
+        Ball-->>Normal: Stop状態
+    end
+
+    Normal->>Normal: setMode(Judging)
+    Normal->>Rule: JudgeShot(ShotData)
+    Rule->>Ball: ボール状態取得
+    Rule-->>Normal: ShotResult
+
+    alt 勝敗確定
+        Normal->>Normal: setMode(GameEnd)
+        Normal->>UI: ShowResult()
+    else ファウル
+        Normal->>Player: BallInHand権利付与
+        Normal->>Normal: setMode(FreeBallPlacement)
+    else 同一プレイヤー続行
+        Normal->>Normal: setMode(NormalShot)
+    else プレイヤー交代
+        Normal->>Player: SwitchTurn()
+        Normal->>Normal: setMode(TurnChange)
+    end
+</div></code></pre>
+<hr>
+<h1 id="23-ゲーム開始準備">23. ゲーム開始準備</h1>
+<h2 id="231-初期化シーケンス">23.1 初期化シーケンス</h2>
+<pre><code class="language-mermaid"><div class="mermaid">sequenceDiagram
+    participant Settings as GameStateGameSettings
+    participant GSM as GameStateManager
+    participant Player as PlayerManager
+    participant Table as TableManager
+    participant Ball as BallManager
+    participant Rule as RuleManager
+    participant Camera as CameraManager
+    participant UI as UIManager
+    participant Normal as GameStateNormal
+
+    Settings->>Settings: 設定確定
+    Settings->>GSM: ChangeState(Normal)
+    GSM->>Normal: Initialize()
+
+    Normal->>Player: InitializePlayers()
+    Normal->>Rule: ルール初期化
+    Normal->>Table: InitializeTable()
+    Normal->>Ball: InitializeBalls()
+    Normal->>Camera: 初期カメラ設定
+    Normal->>UI: UI初期化
+    Normal->>Player: SetFirstPlayer()
+
+    Normal->>Normal: 開始方式判定
+
+    alt Banking方式
+        Normal->>Normal: setMode(Banking)
+    else Player1 / Player2指定
+        Normal->>Normal: BreakShot開始準備
+    end
+</div></code></pre>
+<hr>
+<h1 id="24-ゲーム終了リザルト">24. ゲーム終了・リザルト</h1>
+<h2 id="241-処理手順">24.1 処理手順</h2>
+<ol>
+<li>RuleManagerから勝者情報を取得する。</li>
+<li>GameStateNormalがGameEndに移行する。</li>
+<li>UIManagerが勝利・敗北演出を表示する。</li>
+<li>GameStateManagerがGameStateResultに切り替える。</li>
+<li>Rematch選択時は設定を引き継いでゲームを再初期化する。</li>
+<li>Title選択時はタイトル画面に戻る。</li>
+</ol>
+<h2 id="242-シーケンス図">24.2 シーケンス図</h2>
+<pre><code class="language-mermaid"><div class="mermaid">sequenceDiagram
+    participant Normal as GameStateNormal
+    participant Rule as RuleManager
+    participant Player as PlayerManager
+    participant UI as UIManager
+    participant GSM as GameStateManager
+    participant Result as GameStateResult
+
+    Normal->>Rule: CheckWinCondition()
+    Rule-->>Normal: Winner
+    Normal->>Normal: setMode(GameEnd)
+    Normal->>UI: ShowResult(Winner)
+    Normal->>Player: 勝利数更新
+    Normal->>GSM: ChangeState(Result)
+    GSM->>Result: Initialize()
+    Result->>UI: リザルト画面表示
+
+    alt Rematch
+        Result->>GSM: ChangeState(GameSettings / Normal)
+    else Title
+        Result->>GSM: ChangeState(Title)
+    end
+</div></code></pre>
+<hr>
+<h1 id="25-クラス間の依存関係と責務の考え方">25. クラス間の依存関係と責務の考え方</h1>
+<h2 id="251-gamestatenormal">25.1 GameStateNormal</h2>
+<p>ゲーム進行の制御のみを担当する。</p>
+<ul>
+<li>Mode変更</li>
+<li>ショット種別設定</li>
+<li>ショット設定工程の進行</li>
+<li>フリーボールへの遷移</li>
+<li>Shootingへの移行</li>
+<li>BallMovingの監視</li>
+<li>Judgingへの移行</li>
+<li>ターン継続・交代</li>
+</ul>
+<p>ショット方向・撞点・パワーの具体的な計算や入力取得を直接行わず、CueManager・InputManager・CPUManagerに委譲する。</p>
+<h2 id="252-cpumanager">25.2 CPUManager</h2>
+<p>CPUManagerは入力を生成する役割。</p>
+<ul>
+<li>状況分析</li>
+<li>Banking / Break / BallInHand / NormalShotの分類</li>
+<li>ショット候補生成</li>
+<li>9 Ballの合法性を考慮したショット選択</li>
+<li>9番ボール狙い</li>
+<li>セーフティ判断</li>
+<li>CPU技量に応じた誤差</li>
+<li>CPUInputData生成</li>
+</ul>
+<p>CPUManagerは直接CueManagerのショット実行を行わない。</p>
+<h2 id="253-inputmanager">25.3 InputManager</h2>
+<p>HumanとCPUの入力を統一する。</p>
+<ul>
+<li>HumanInputからデバイス入力を取得</li>
+<li>CPUManagerからCPUInputDataを取得</li>
+<li>現在のプレイヤーに応じて入力経路を切り替え</li>
+<li>GameStateNormalが共通の入力取得メソッドを利用できるようにする</li>
+</ul>
+<h2 id="254-rulemanagerとballmanager">25.4 RuleManagerとBallManager</h2>
+<p>手球配置判定は2段階で行う。</p>
+<ul>
+<li>RuleManager：ルール上の配置可能領域を判定</li>
+<li>BallManager：物理的な配置可否を判定</li>
+</ul>
+<p>配置を確定する際は、両方の判定結果がValidであることを確認する。</p>
+<hr>
+<h1 id="26-実装時の優先順位">26. 実装時の優先順位</h1>
+<p>実装は以下の順番で進める。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:right">順番</th>
+<th>実装対象</th>
+<th>目的</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td>GameStateManager / GameStateBase</td>
+<td>State切り替えの基盤</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td>各GameState</td>
+<td>タイトル・設定・本編・結果・Config</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td>Actor / Component</td>
+<td>ゲームオブジェクト構造</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td>TableManager / TableActor / PocketActor</td>
+<td>テーブル構築</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td>BallManager / BallActor</td>
+<td>ボール生成・配置・管理</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td>PhysicsManager / Components</td>
+<td>物理挙動・衝突</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td>PlayerManager / Player</td>
+<td>プレイヤー・ターン管理</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td>InputManager / HumanInput</td>
+<td>Human入力</td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td>CueManager / CueActor</td>
+<td>キュー操作・ショット実行</td>
+</tr>
+<tr>
+<td style="text-align:right">10</td>
+<td>GameStateNormal内部工程制御</td>
+<td>Banking・Break・Normal共通工程</td>
+</tr>
+<tr>
+<td style="text-align:right">11</td>
+<td>RuleManager</td>
+<td>ファウル・勝敗・ターン判定</td>
+</tr>
+<tr>
+<td style="text-align:right">12</td>
+<td>フリーボール配置</td>
+<td>BallInHand対応</td>
+</tr>
+<tr>
+<td style="text-align:right">13</td>
+<td>CPUManager</td>
+<td>CPU状況判断・ショット計画</td>
+</tr>
+<tr>
+<td style="text-align:right">14</td>
+<td>CPU入力可視化</td>
+<td>Human同様の操作演出</td>
+</tr>
+<tr>
+<td style="text-align:right">15</td>
+<td>UIManager</td>
+<td>全UI統合・表示更新</td>
+</tr>
+<tr>
+<td style="text-align:right">16</td>
+<td>CameraManager</td>
+<td>各視点・追従・演出</td>
+</tr>
+<tr>
+<td style="text-align:right">17</td>
+<td>CPU難易度・失敗再現</td>
+<td>AIの調整・自然なミス</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h1 id="27-今回の設計変更まとめ">27. 今回の設計変更まとめ</h1>
+<p>今回の設計では、独立したショット設定クラスを増やすのではなく、<code>GameStateNormal</code> の内部変数による制御を整理した。</p>
+<h3 id="gamestatenormal">GameStateNormal</h3>
+<ul>
+<li><code>GameModeNormal</code>：本編の大きな進行</li>
+<li><code>ShotType</code>：Banking / Break / Normal</li>
+<li><code>ShotSetupStep</code>：CueBallPlacement / Aiming / ImpactPoint / ShotPower / Complete</li>
+<li><code>ShotSetupConfig</code>：ショット種別ごとの必要工程</li>
+<li><code>ShotData</code>：最終的なショットデータ</li>
+</ul>
+<p>これらを組み合わせることで、3種類のショット設定を共通化する。</p>
+<h3 id="ショット工程">ショット工程</h3>
+<ul>
+<li>Banking：ShotPowerのみ</li>
+<li>Break：CueBallPlacement → Aiming → ImpactPoint → ShotPower</li>
+<li>Normal：Aiming → ImpactPoint → ShotPower</li>
+<li>ファウル後：FreeBallPlacement → NormalShot</li>
+</ul>
+<h3 id="cpu">CPU</h3>
+<ul>
+<li>CPUControllerをCPUManagerに改名</li>
+<li>状況に応じた入力生成</li>
+<li>InputManagerを介してHumanと同じ操作経路を利用</li>
+<li>9 Ballの合法性を維持しつつ9番を狙うショット候補を評価</li>
+<li>CPU技量に応じて方向・撞点・パワー・判断に誤差を反映</li>
+<li>CPUの入力操作をゲーム画面上で可視化</li>
+</ul>
+<p>この設計を基準とし、クラスの増加を抑えながら、ゲーム進行とショット設定の共通化、CPUとHumanの入力統一を実現する。</p>
+
+</body>
+</html>
