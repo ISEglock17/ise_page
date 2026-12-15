@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>3Dビリヤード台 完全座標設計書</title>
+<style>
+:root{--bg:#f3f5f7;--panel:#fff;--fg:#202832;--muted:#687586;--line:#dce2e8;--accent:#237653;--code:#17212b;--codefg:#edf3f7;--pocket:#c76b4d}
+@media(prefers-color-scheme:dark){:root{--bg:#111820;--panel:#1b2631;--fg:#e8edf2;--muted:#aab6c2;--line:#354351;--accent:#70c69e;--code:#0b1218;--codefg:#edf3f7}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:#19563f;color:white;padding:24px 17px}header>div,main{max-width:1120px;margin:auto}h1{font-size:clamp(1.4rem,4vw,2rem);margin:0}header p{margin:5px 0 0;color:#e1f0e8}
+main{padding:17px 13px 45px}.note{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:9px;padding:13px 15px;margin:12px 0}
+.actions,.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:8px;padding:8px 12px}
+button.primary{background:var(--accent);border-color:var(--accent);color:white}.tab[aria-selected=true]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--panel));font-weight:700}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:15px;margin:13px 0}.panel h2{font-size:1.16rem;margin:0 0 5px}.panel h3{font-size:1rem;margin:18px 0 5px}.muted{color:var(--muted);font-size:.9rem;margin:0 0 11px}
+.hidden{display:none}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right}th{color:var(--muted);font-weight:650}td:first-child,th:first-child{text-align:left}tr:last-child td{border:0}
+.code{position:relative;background:var(--code);color:var(--codefg);border-radius:8px;margin-top:10px}.code pre{margin:0;padding:15px;overflow:auto;white-space:pre;font:.84rem/1.55 ui-monospace,Consolas,monospace}.code button{position:absolute;right:7px;top:7px;padding:4px 9px;background:#354858;color:white;border-color:#647887;font-size:.8rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.mini{border:1px solid var(--line);border-radius:8px;padding:11px}.mini strong{display:block;margin-bottom:3px}
+svg{width:100%;height:auto;display:block;background:color-mix(in srgb,var(--panel),var(--bg) 30%);border-radius:8px}
+footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:25px}
+.badge{display:inline-block;background:color-mix(in srgb,var(--accent) 14%,var(--panel));border-radius:5px;padding:1px 7px;font-size:.85rem}
+@media(max-width:600px){.panel{padding:11px}th,td{padding:7px}}
+</style>
+</head>
+<body>
+<header><div><h1>3Dビリヤード台 完全座標設計書</h1><p>台本体・プレイ面・6ポケット・クッション6本（各8頂点）・C++定数 / 単位 cm</p></div></header>
+<main>
+<div class="note">
+<strong>座標系・基本寸法</strong><br>
+原点 <code>(0,0,0)</code> はプレイングサーフェス中心、ラシャ面は <code>Y=0</code>。<br>
+X軸＝台の長辺方向（254 cm）、Z軸＝短辺方向（127 cm）、Y軸＝高さ方向。<br>
+プレイ面は <code>X=-127～+127</code>、<code>Z=-63.5～+63.5</code>。座標・寸法はすべてcm。
+</div>
+<div class="note">
+<strong>クッション配置の整理</strong><br>
+クッションは合計6本です。<strong>奥側・手前側はサイドポケットで左右2本ずつに分割</strong>し、左右側（X=±127）はそれぞれ1本ずつです。<br>
+つまり、奥2本＋手前2本＋左1本＋右1本＝6本。サイドポケットは <code>(0,0,±63.5)</code> にあります。
+</div>
+<div class="note">
+<strong>形状とCushionGap</strong><br>
+各クッションは、長手方向の両端に4頂点の断面を置く押し出し形状として8頂点を定義します。内側上端（ノーズ）の座標は、台の外縁座標から <code>CUSHION_GAP</code> を差し引く形で表します。<br>
+<code>CUSHION_GAP = 2.0 cm</code> は調整用の仮値です。実際のクッション断面の幅・傾斜・ジョー形状はモデルに合わせて調整してください。
+</div>
+<div class="actions">
+<button class="primary" id="copyAll">全定数＋全クッション座標をコピー</button>
+<button id="copyConstants">基本定数をコピー</button>
+<button id="copyPockets">ポケット座標をコピー</button>
+</div>
+<nav class="tabs">
+<button class="tab" data-target="overview" aria-selected="true">全体配置</button>
+<button class="tab" data-target="table" aria-selected="false">台・プレイ面</button>
+<button class="tab" data-target="pockets" aria-selected="false">ポケット</button>
+<button class="tab" data-target="cushions" aria-selected="false">クッション6本</button>
+<button class="tab" data-target="constants" aria-selected="false">定数・コード</button>
+</nav>
+
+<section class="panel page" id="overview">
+<h2>1. 上面配置図</h2>
+<p class="muted">奥・手前の長辺側（Z=±63.5）はサイドポケット位置で2分割。左右の短辺側（X=±127）は各1本です。</p>
+<svg viewBox="0 0 680 390" role="img" aria-label="ビリヤード台の上面配置図">
+<rect x="120" y="55" width="440" height="220" fill="#2b855d" fill-opacity=".13" stroke="currentColor" stroke-opacity=".65" stroke-width="2"/>
+<g stroke="#23865b" stroke-width="10" stroke-linecap="butt">
+<path d="M171 55 H315 M365 55 H509 M171 275 H315 M365 275 H509"/>
+<path d="M120 106 V224 M560 106 V224"/>
+</g>
+<g fill="#c76b4d" stroke="#c76b4d">
+<circle cx="120" cy="55" r="7"/><circle cx="560" cy="55" r="7"/><circle cx="120" cy="275" r="7"/><circle cx="560" cy="275" r="7"/>
+<circle cx="340" cy="55" r="7"/><circle cx="340" cy="275" r="7"/>
+</g>
+<g stroke="currentColor" stroke-dasharray="5 5" opacity=".4"><path d="M340 55 V275"/><path d="M120 165 H560"/></g>
+<g fill="currentColor" font-size="14">
+<text x="340" y="27" text-anchor="middle">奥側（Z=+63.5）：2本</text>
+<text x="340" y="307" text-anchor="middle">手前側（Z=-63.5）：2本</text>
+<text x="88" y="165" text-anchor="end">左（X=-127）</text><text x="592" y="165">右（X=+127）</text>
+<text x="340" y="158" text-anchor="middle">プレイ面 254 × 127 cm</text><text x="340" y="178" text-anchor="middle">原点 (0,0,0)</text>
+<text x="340" y="75" text-anchor="middle" font-size="11">奥・左側片 / 奥・右側片</text>
+<text x="340" y="258" text-anchor="middle" font-size="11">手前・左側片 / 手前・右側片</text>
+</g>
+</svg>
+<div class="grid">
+<div class="mini"><strong>奥側クッション 2本</strong>Z=+63.5。サイドポケットを挟み、Xの負側・正側に分割。</div>
+<div class="mini"><strong>手前側クッション 2本</strong>Z=-63.5。サイドポケットを挟み、Xの負側・正側に分割。</div>
+<div class="mini"><strong>左側クッション 1本</strong>X=-127。Z方向にコーナーポケット間をつなぐ。</div>
+<div class="mini"><strong>右側クッション 1本</strong>X=+127。Z方向にコーナーポケット間をつなぐ。</div>
+</div>
+<p class="muted">※図は配置の概念図です。ポケットの開口・ジョー形状は別メッシュまたはクッション端部の追加形状として調整します。</p>
+</section>
+
+<section class="panel page hidden" id="table">
+<h2>2. 台本体・プレイ面</h2>
+<h3>プレイ面の4頂点</h3>
+<div class="scroll"><table><thead><tr><th>頂点名</th><th>X</th><th>Y</th><th>Z</th></tr></thead><tbody>
+<tr><td>PlaySurfaceFrontLeft</td><td>-127.0</td><td>0.0</td><td>-63.5</td></tr>
+<tr><td>PlaySurfaceFrontRight</td><td>+127.0</td><td>0.0</td><td>-63.5</td></tr>
+<tr><td>PlaySurfaceBackRight</td><td>+127.0</td><td>0.0</td><td>+63.5</td></tr>
+<tr><td>PlaySurfaceBackLeft</td><td>-127.0</td><td>0.0</td><td>+63.5</td></tr>
+</tbody></table></div>
+<div class="code"><button data-copy="surfaceCode">コピー</button><pre id="surfaceCode">// プレイ面（ラシャ面）四隅
+const Vector3 PlaySurfaceFrontLeft (-127.0f, 0.0f, -63.5f);
+const Vector3 PlaySurfaceFrontRight( 127.0f, 0.0f, -63.5f);
+const Vector3 PlaySurfaceBackRight ( 127.0f, 0.0f,  63.5f);
+const Vector3 PlaySurfaceBackLeft  (-127.0f, 0.0f,  63.5f);</pre></div>
+<h3>台本体の基準範囲</h3>
+<p>台本体・外枠の厚みや脚の高さはまだ確定寸法がないため、プレイ面寸法を基準として別定数化する設計です。外枠幅15 cmは以前の仮置き値であり、確定値ではありません。</p>
+<div class="code"><button data-copy="bodyCode">コピー</button><pre id="bodyCode">constexpr float TABLE_LENGTH = 254.0f; // X方向のプレイ面長さ
+constexpr float TABLE_WIDTH  = 127.0f; // Z方向のプレイ面幅
+constexpr float TABLE_HALF_LENGTH = TABLE_LENGTH * 0.5f; // 127.0
+constexpr float TABLE_HALF_WIDTH  = TABLE_WIDTH  * 0.5f; // 63.5
+
+constexpr float TABLE_FRAME_WIDTH = 15.0f; // 仮値：外枠幅
+constexpr float TABLE_FRAME_HEIGHT = 0.0f; // 未確定。必要に応じて設定</pre></div>
+</section>
+
+<section class="panel page hidden" id="pockets">
+<h2>3. 6ポケットの位置・開口寸法</h2>
+<p class="muted">コーナー4か所＋長辺中央2か所。ポケット中心はプレイ面の外縁またはその延長上の基準点として記載。</p>
+<h3>ポケット中心の基準座標</h3>
+<div class="scroll"><table><thead><tr><th>ポケット</th><th>X</th><th>Y</th><th>Z</th><th>開口幅（目安）</th></tr></thead><tbody>
+<tr><td>手前左コーナー</td><td>-127.0</td><td>0</td><td>-63.5</td><td>11.6</td></tr>
+<tr><td>手前右コーナー</td><td>+127.0</td><td>0</td><td>-63.5</td><td>11.6</td></tr>
+<tr><td>奥左コーナー</td><td>-127.0</td><td>0</td><td>+63.5</td><td>11.6</td></tr>
+<tr><td>奥右コーナー</td><td>+127.0</td><td>0</td><td>+63.5</td><td>11.6</td></tr>
+<tr><td>手前サイド</td><td>0</td><td>0</td><td>-63.5</td><td>12.9</td></tr>
+<tr><td>奥サイド</td><td>0</td><td>0</td><td>+63.5</td><td>12.9</td></tr>
+</tbody></table></div>
+<h3>クッション端点の近似値</h3>
+<p>コーナー開口幅11.6 cmから、長辺側クッション端点をX=±118.8、短辺側クッション端点をZ=±55.3とする近似。サイド開口幅12.9 cmから、奥・手前側クッションの内側端点をX=±8.2としています。</p>
+<div class="code"><button data-copy="pocketCode">コピー</button><pre id="pocketCode">// ポケット中心（Y=0）
+const Vector3 PocketFrontLeft (-127.0f, 0.0f, -63.5f);
+const Vector3 PocketFrontRight( 127.0f, 0.0f, -63.5f);
+const Vector3 PocketBackLeft  (-127.0f, 0.0f,  63.5f);
+const Vector3 PocketBackRight ( 127.0f, 0.0f,  63.5f);
+const Vector3 PocketSideFront (   0.0f, 0.0f, -63.5f);
+const Vector3 PocketSideBack  (   0.0f, 0.0f,  63.5f);
+
+constexpr float CORNER_POCKET_OPENING = 11.6f; // 近似
+constexpr float SIDE_POCKET_OPENING = 12.9f;   // 近似
+constexpr float CORNER_CUSHION_END_X = 118.8f;
+constexpr float CORNER_CUSHION_END_Z = 55.3f;
+constexpr float SIDE_CUSHION_END_X = 8.2f;</pre></div>
+</section>
+
+<section class="panel page hidden" id="cushions">
+<h2>4. クッション6本・各8頂点</h2>
+<p class="muted">各クッションは、断面の下側外縁・下側内縁・上側外縁・上側ノーズの4点を、長手方向の両端に配置します。合計8頂点です。ここでは下側内縁/上側外縁の形状を簡略化し、断面の幅をCUSHION_BASE_DEPTHで表現します。</p>
+<div class="note">
+<strong>座標の計算ルール</strong><br>
+奥（Z=+63.5）：内側はZ方向の負側。手前（Z=-63.5）：内側はZ方向の正側。<br>
+左（X=-127）：内側はX方向の正側。右（X=+127）：内側はX方向の負側。<br>
+上端ノーズの内側座標は <code>外縁座標 −/+ CUSHION_GAP</code> で計算します。CushionGapを変えればノーズ位置をまとめて調整できます。
+</div>
+<h3>頂点順序</h3>
+<p class="muted">各クッションの頂点1～4＝長手方向の始点側断面、5～8＝終点側断面。各断面は下外・下内・上外・上ノーズの順。簡略化のため、上下の断面幅は同じ基準幅を使用。</p>
+<div class="grid">
+<div class="mini"><strong>奥・左片</strong>Z=+63.5、X=-118.8～-8.2</div>
+<div class="mini"><strong>奥・右片</strong>Z=+63.5、X=+8.2～+118.8</div>
+<div class="mini"><strong>手前・左片</strong>Z=-63.5、X=-118.8～-8.2</div>
+<div class="mini"><strong>手前・右片</strong>Z=-63.5、X=+8.2～+118.8</div>
+<div class="mini"><strong>左側</strong>X=-127、Z=-55.3～+55.3</div>
+<div class="mini"><strong>右側</strong>X=+127、Z=-55.3～+55.3</div>
+</div>
+<div class="code"><button data-copy="cushionCode">全6本コピー</button><pre id="cushionCode">// 調整用定数
+constexpr float CUSHION_HEIGHT = 3.63f;
+constexpr float CUSHION_GAP = 2.0f;        // 仮値：上端ノーズの内側への寄せ量
+constexpr float CUSHION_BASE_DEPTH = 2.0f; // 仮値：断面の下側幅（内外方向）
+
+// 頂点は各断面につき4点：下外、下内、上外、上ノーズ。
+// 始点側断面4点 + 終点側断面4点 = 8頂点。
+// 奥側（Z=+63.5）：内側は-Z方向
+const Vector3 BackLeft_V1 (-118.8f, 0.0f,  63.5f);
+const Vector3 BackLeft_V2 (-118.8f, 0.0f,  61.5f);
+const Vector3 BackLeft_V3 (-118.8f, CUSHION_HEIGHT, 63.5f);
+const Vector3 BackLeft_V4 (-118.8f, CUSHION_HEIGHT, 63.5f - CUSHION_GAP);
+const Vector3 BackLeft_V5 (  -8.2f, 0.0f,  63.5f);
+const Vector3 BackLeft_V6 (  -8.2f, 0.0f,  61.5f);
+const Vector3 BackLeft_V7 (  -8.2f, CUSHION_HEIGHT, 63.5f);
+const Vector3 BackLeft_V8 (  -8.2f, CUSHION_HEIGHT, 63.5f - CUSHION_GAP);
+
+// 奥・右片
+const Vector3 BackRight_V1 (   8.2f, 0.0f,  63.5f);
+const Vector3 BackRight_V2 (   8.2f, 0.0f,  61.5f);
+const Vector3 BackRight_V3 (   8.2f, CUSHION_HEIGHT, 63.5f);
+const Vector3 BackRight_V4 (   8.2f, CUSHION_HEIGHT, 63.5f - CUSHION_GAP);
+const Vector3 BackRight_V5 ( 118.8f, 0.0f,  63.5f);
+const Vector3 BackRight_V6 ( 118.8f, 0.0f,  61.5f);
+const Vector3 BackRight_V7 ( 118.8f, CUSHION_HEIGHT, 63.5f);
+const Vector3 BackRight_V8 ( 118.8f, CUSHION_HEIGHT, 63.5f - CUSHION_GAP);
+
+// 手前・左片
+const Vector3 FrontLeft_V1 (-118.8f, 0.0f, -63.5f);
+const Vector3 FrontLeft_V2 (-118.8f, 0.0f, -61.5f);
+const Vector3 FrontLeft_V3 (-118.8f, CUSHION_HEIGHT, -63.5f);
+const Vector3 FrontLeft_V4 (-118.8f, CUSHION_HEIGHT, -63.5f + CUSHION_GAP);
+const Vector3 FrontLeft_V5 (  -8.2f, 0.0f, -63.5f);
+const Vector3 FrontLeft_V6 (  -8.2f, 0.0f, -61.5f);
+const Vector3 FrontLeft_V7 (  -8.2f, CUSHION_HEIGHT, -63.5f);
+const Vector3 FrontLeft_V8 (  -8.2f, CUSHION_HEIGHT, -63.5f + CUSHION_GAP);
+
+// 手前・右片
+const Vector3 FrontRight_V1 (   8.2f, 0.0f, -63.5f);
+const Vector3 FrontRight_V2 (   8.2f, 0.0f, -61.5f);
+const Vector3 FrontRight_V3 (   8.2f, CUSHION_HEIGHT, -63.5f);
+const Vector3 FrontRight_V4 (   8.2f, CUSHION_HEIGHT, -63.5f + CUSHION_GAP);
+const Vector3 FrontRight_V5 ( 118.8f, 0.0f, -63.5f);
+const Vector3 FrontRight_V6 ( 118.8f, 0.0f, -61.5f);
+const Vector3 FrontRight_V7 ( 118.8f, CUSHION_HEIGHT, -63.5f);
+const Vector3 FrontRight_V8 ( 118.8f, CUSHION_HEIGHT, -63.5f + CUSHION_GAP);
+
+// 左側（X=-127）：内側は+X方向
+const Vector3 LeftSide_V1 (-127.0f, 0.0f, -55.3f);
+const Vector3 LeftSide_V2 (-125.0f, 0.0f, -55.3f);
+const Vector3 LeftSide_V3 (-127.0f, CUSHION_HEIGHT, -55.3f);
+const Vector3 LeftSide_V4 (-127.0f + CUSHION_GAP, CUSHION_HEIGHT, -55.3f);
+const Vector3 LeftSide_V5 (-127.0f, 0.0f, 55.3f);
+const Vector3 LeftSide_V6 (-125.0f, 0.0f, 55.3f);
+const Vector3 LeftSide_V7 (-127.0f, CUSHION_HEIGHT, 55.3f);
+const Vector3 LeftSide_V8 (-127.0f + CUSHION_GAP, CUSHION_HEIGHT, 55.3f);
+
+// 右側（X=+127）：内側は-X方向
+const Vector3 RightSide_V1 (127.0f, 0.0f, -55.3f);
+const Vector3 RightSide_V2 (125.0f, 0.0f, -55.3f);
+const Vector3 RightSide_V3 (127.0f, CUSHION_HEIGHT, -55.3f);
+const Vector3 RightSide_V4 (127.0f - CUSHION_GAP, CUSHION_HEIGHT, -55.3f);
+const Vector3 RightSide_V5 (127.0f, 0.0f, 55.3f);
+const Vector3 RightSide_V6 (125.0f, 0.0f, 55.3f);
+const Vector3 RightSide_V7 (127.0f, CUSHION_HEIGHT, 55.3f);
+const Vector3 RightSide_V8 (127.0f - CUSHION_GAP, CUSHION_HEIGHT, 55.3f);</pre></div>
+<p class="muted">注：CUSHION_BASE_DEPTH=2.0 cmも仮値です。下側内縁は外縁から内側へ2 cmとしています。ご提示の要望に合わせ、上側ノーズ位置はCUSHION_GAPを使った式で表記しています。必要なら底幅も独立定数として変更できます。</p>
+</section>
+
+<section class="panel page hidden" id="constants">
+<h2>5. 定数一覧・まとめて利用するコード</h2>
+<div class="scroll"><table><thead><tr><th>定数</th><th>値</th><th>用途</th></tr></thead><tbody>
+<tr><td>TABLE_LENGTH</td><td>254.0</td><td>プレイ面X長さ</td></tr><tr><td>TABLE_WIDTH</td><td>127.0</td><td>プレイ面Z幅</td></tr>
+<tr><td>TABLE_HALF_LENGTH</td><td>127.0</td><td>X半長</td></tr><tr><td>TABLE_HALF_WIDTH</td><td>63.5</td><td>Z半幅</td></tr>
+<tr><td>BALL_RADIUS</td><td>2.8575</td><td>ボール半径</td></tr><tr><td>CUSHION_HEIGHT</td><td>3.63</td><td>クッション高さ（前回値）</td></tr>
+<tr><td>CUSHION_GAP</td><td>2.0</td><td>上端ノーズの内側オフセット（仮値）</td></tr>
+<tr><td>CUSHION_BASE_DEPTH</td><td>2.0</td><td>断面下側幅（仮値）</td></tr>
+<tr><td>TABLE_FRAME_WIDTH</td><td>15.0</td><td>外枠幅（仮値）</td></tr>
+<tr><td>CORNER_POCKET_OPENING</td><td>11.6</td><td>コーナー開口幅（近似）</td></tr>
+<tr><td>SIDE_POCKET_OPENING</td><td>12.9</td><td>サイド開口幅（近似）</td></tr>
+<tr><td>CORNER_CUSHION_END_X</td><td>118.8</td><td>長辺側クッションのコーナー側端点</td></tr>
+<tr><td>CORNER_CUSHION_END_Z</td><td>55.3</td><td>短辺側クッション端点</td></tr>
+<tr><td>SIDE_CUSHION_END_X</td><td>8.2</td><td>サイドポケット両端のX距離</td></tr>
+</tbody></table></div>
+<div class="code"><button data-copy="constantsCode">基本定数コピー</button><pre id="constantsCode">constexpr float TABLE_LENGTH = 254.0f;
+constexpr float TABLE_WIDTH  = 127.0f;
+constexpr float TABLE_HALF_LENGTH = TABLE_LENGTH * 0.5f;
+constexpr float TABLE_HALF_WIDTH  = TABLE_WIDTH  * 0.5f;
+
+constexpr float BALL_RADIUS = 2.8575f;
+constexpr float CUSHION_HEIGHT = 3.63f;
+constexpr float CUSHION_GAP = 2.0f;        // 仮値：上端ノーズの内側寄せ
+constexpr float CUSHION_BASE_DEPTH = 2.0f; // 仮値：下側断面幅
+constexpr float TABLE_FRAME_WIDTH = 15.0f; // 仮値：外枠幅
+
+constexpr float CORNER_POCKET_OPENING = 11.6f; // 近似
+constexpr float SIDE_POCKET_OPENING = 12.9f;   // 近似
+constexpr float CORNER_CUSHION_END_X = 118.8f;
+constexpr float CORNER_CUSHION_END_Z = 55.3f;
+constexpr float SIDE_CUSHION_END_X = 8.2f;</pre></div>
+<p class="muted">この仕様書で確定しているのはプレイ面寸法・原点・ボール半径など、会話で指定された値です。外枠幅、開口端点、クッションGap・底幅は仮定/近似値として明記しています。</p>
+</section>
+<footer>座標設計の基準資料。実際のメッシュ生成では頂点の巻き順・法線・三角形分割を確認してください。ジョー、ポケット落とし込み形状、外枠高さは別途詳細化できます。</footer>
+</main>
+<script>
+const tabs=[...document.querySelectorAll('.tab')];
+tabs.forEach(t=>t.addEventListener('click',()=>{
+ tabs.forEach(x=>x.setAttribute('aria-selected',String(x===t)));
+ document.querySelectorAll('.page').forEach(p=>p.classList.toggle('hidden',p.id!==t.dataset.target));
+}));
+async function copyText(s){
+ try{await navigator.clipboard.writeText(s)}
+ catch(e){const a=document.createElement('textarea');a.value=s;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}
+ const old=document.title;document.title='コピーしました';setTimeout(()=>document.title=old,1000);
+}
+document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',()=>copyText(document.getElementById(b.dataset.copy).innerText)));
+document.getElementById('copyConstants').addEventListener('click',()=>copyText(document.getElementById('constantsCode').innerText));
+document.getElementById('copyPockets').addEventListener('click',()=>copyText(document.getElementById('pocketCode').innerText));
+document.getElementById('copyAll').addEventListener('click',()=>{
+ const ids=['constantsCode','surfaceCode','pocketCode','cushionCode'];
+ copyText(ids.map(id=>document.getElementById(id).innerText).join('\n\n'));
+});
+</script>
+</body>
+</html>
