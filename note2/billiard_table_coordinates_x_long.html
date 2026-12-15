@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>ビリヤード台 座標一覧（C++ Vector3）</title>
+<style>
+:root{--bg:#f3f5f7;--panel:#fff;--fg:#202832;--muted:#687586;--line:#dce2e8;--accent:#237653;--code:#17212b;--codefg:#edf3f7}
+@media(prefers-color-scheme:dark){:root{--bg:#111820;--panel:#1b2631;--fg:#e8edf2;--muted:#aab6c2;--line:#354351;--accent:#70c69e;--code:#0b1218;--codefg:#edf3f7}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:#19563f;color:white;padding:25px 18px}header>div,main{max-width:1050px;margin:auto}h1{font-size:clamp(1.45rem,4vw,2rem);margin:0}header p{margin:4px 0 0;color:#e1f0e8}
+main{padding:18px 14px 45px}.note{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:9px;padding:13px 15px;margin-bottom:15px}
+.actions,.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:8px;padding:8px 12px}
+button.primary{background:var(--accent);border-color:var(--accent);color:white}.tab[aria-selected=true]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--panel));font-weight:700}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:15px;margin:13px 0}.panel h2{font-size:1.15rem;margin:0 0 4px}.muted{color:var(--muted);font-size:.9rem;margin:0 0 11px}
+.hidden{display:none}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right}th{color:var(--muted);font-weight:650}td:first-child,th:first-child{text-align:left}tr:last-child td{border:0}
+.code{position:relative;background:var(--code);color:var(--codefg);border-radius:8px;margin-top:12px}.code pre{margin:0;padding:15px;overflow:auto;white-space:pre;font: .88rem/1.55 ui-monospace,Consolas,monospace}.code button{position:absolute;right:7px;top:7px;padding:4px 9px;background:#354858;color:white;border-color:#647887;font-size:.8rem}
+footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:25px}
+@media(max-width:600px){.panel{padding:11px}th,td{padding:7px}}
+</style>
+</head>
+<body>
+<header><div><h1>ビリヤード台 座標一覧</h1><p>C++ Vector3 転記用 / 単位 cm / X軸が長辺</p></div></header>
+<main>
+<div class="note">
+<strong>座標系（今回の変更）</strong><br>
+原点はプレイングサーフェス中心。ラシャ面は <code>Y = 0</code>。<br>
+<strong>X軸＝台の長辺（254 cm）</strong>、<strong>Z軸＝台の短辺（127 cm）</strong>です。<br>
+座標の並びは <code>Vector3(X, Y, Z)</code>。前回の座標からXとZを入れ替えています。
+</div>
+<div class="actions">
+<button class="primary" id="copyAll">全座標コードをコピー</button>
+<button id="copyDims">寸法定数をコピー</button>
+</div>
+<nav class="tabs">
+<button class="tab" data-target="surface" aria-selected="true">プレイ面</button>
+<button class="tab" data-target="pockets" aria-selected="false">ポケット</button>
+<button class="tab" data-target="cushions" aria-selected="false">クッション</button>
+<button class="tab" data-target="jaws" aria-selected="false">ジョー</button>
+<button class="tab" data-target="rail" aria-selected="false">外枠</button>
+<button class="tab" data-target="dims" aria-selected="false">寸法定数</button>
+</nav>
+
+<section class="panel page" id="surface">
+<h2>1. プレイングサーフェス四隅</h2><p class="muted">長さ254 cm（X方向）× 幅127 cm（Z方向）。</p>
+<div class="scroll"><table><thead><tr><th>名前</th><th>X</th><th>Y</th><th>Z</th></tr></thead><tbody>
+<tr><td>SurfaceA（左奥）</td><td>127</td><td>0</td><td>-63.5</td></tr>
+<tr><td>SurfaceB（右奥）</td><td>127</td><td>0</td><td>63.5</td></tr>
+<tr><td>SurfaceC（右手前）</td><td>-127</td><td>0</td><td>63.5</td></tr>
+<tr><td>SurfaceD（左手前）</td><td>-127</td><td>0</td><td>-63.5</td></tr>
+</tbody></table></div>
+<div class="code"><button data-copy="surfaceCode">コピー</button><pre id="surfaceCode">const Vector3 SurfaceA( 127.0f, 0.0f, -63.5f);
+const Vector3 SurfaceB( 127.0f, 0.0f,  63.5f);
+const Vector3 SurfaceC(-127.0f, 0.0f,  63.5f);
+const Vector3 SurfaceD(-127.0f, 0.0f, -63.5f);</pre></div>
+</section>
+
+<section class="panel page hidden" id="pockets">
+<h2>2. ポケット中心</h2><p class="muted">6ポケット。前回同様、開口寸法はモデリング用の近似値です。</p>
+<div class="scroll"><table><thead><tr><th>名前</th><th>X</th><th>Y</th><th>Z</th><th>種類</th></tr></thead><tbody>
+<tr><td>PocketLeftFar</td><td>127</td><td>0</td><td>-63.5</td><td>コーナー</td></tr>
+<tr><td>PocketRightFar</td><td>127</td><td>0</td><td>63.5</td><td>コーナー</td></tr>
+<tr><td>PocketLeftSide</td><td>0</td><td>0</td><td>-63.5</td><td>サイド</td></tr>
+<tr><td>PocketRightSide</td><td>0</td><td>0</td><td>63.5</td><td>サイド</td></tr>
+<tr><td>PocketLeftNear</td><td>-127</td><td>0</td><td>-63.5</td><td>コーナー</td></tr>
+<tr><td>PocketRightNear</td><td>-127</td><td>0</td><td>63.5</td><td>コーナー</td></tr>
+</tbody></table></div>
+<div class="code"><button data-copy="pocketCode">コピー</button><pre id="pocketCode">const Vector3 PocketLeftFar   ( 127.0f, 0.0f, -63.5f);
+const Vector3 PocketRightFar  ( 127.0f, 0.0f,  63.5f);
+const Vector3 PocketLeftSide  (   0.0f, 0.0f, -63.5f);
+const Vector3 PocketRightSide (   0.0f, 0.0f,  63.5f);
+const Vector3 PocketLeftNear  (-127.0f, 0.0f, -63.5f);
+const Vector3 PocketRightNear (-127.0f, 0.0f,  63.5f);</pre></div>
+<p class="muted">コーナー開口幅：約11.6 cm（円形近似半径5.8 cm）／サイド開口幅：約12.9 cm（円形近似半径6.45 cm）。</p>
+</section>
+
+<section class="panel page hidden" id="cushions">
+<h2>3. クッションノーズ端点</h2><p class="muted">ノーズ高さY=3.63 cm。各区間の端点をVector3で定義しています。A/Bは長辺側、C/Dは短辺側です。</p>
+<div class="scroll"><table><thead><tr><th>名前</th><th>X</th><th>Y</th><th>Z</th></tr></thead><tbody>
+<tr><td>CushionA1</td><td>127</td><td>3.63</td><td>-55.3</td></tr><tr><td>CushionA2</td><td>127</td><td>3.63</td><td>-6.45</td></tr>
+<tr><td>CushionA3</td><td>127</td><td>3.63</td><td>6.45</td></tr><tr><td>CushionA4</td><td>127</td><td>3.63</td><td>55.3</td></tr>
+<tr><td>CushionB1</td><td>-127</td><td>3.63</td><td>-55.3</td></tr><tr><td>CushionB2</td><td>-127</td><td>3.63</td><td>-6.45</td></tr>
+<tr><td>CushionB3</td><td>-127</td><td>3.63</td><td>6.45</td></tr><tr><td>CushionB4</td><td>-127</td><td>3.63</td><td>55.3</td></tr>
+<tr><td>CushionC1</td><td>-118.8</td><td>3.63</td><td>-63.5</td></tr><tr><td>CushionC2</td><td>-8.2</td><td>3.63</td><td>-63.5</td></tr>
+<tr><td>CushionC3</td><td>8.2</td><td>3.63</td><td>-63.5</td></tr><tr><td>CushionC4</td><td>118.8</td><td>3.63</td><td>-63.5</td></tr>
+<tr><td>CushionD1</td><td>-118.8</td><td>3.63</td><td>63.5</td></tr><tr><td>CushionD2</td><td>-8.2</td><td>3.63</td><td>63.5</td></tr>
+<tr><td>CushionD3</td><td>8.2</td><td>3.63</td><td>63.5</td></tr><tr><td>CushionD4</td><td>118.8</td><td>3.63</td><td>63.5</td></tr>
+</tbody></table></div>
+<div class="code"><button data-copy="cushionCode">コピー</button><pre id="cushionCode">const Vector3 CushionA1( 127.0f, 3.63f, -55.3f);
+const Vector3 CushionA2( 127.0f, 3.63f,  -6.45f);
+const Vector3 CushionA3( 127.0f, 3.63f,   6.45f);
+const Vector3 CushionA4( 127.0f, 3.63f,  55.3f);
+
+const Vector3 CushionB1(-127.0f, 3.63f, -55.3f);
+const Vector3 CushionB2(-127.0f, 3.63f,  -6.45f);
+const Vector3 CushionB3(-127.0f, 3.63f,   6.45f);
+const Vector3 CushionB4(-127.0f, 3.63f,  55.3f);
+
+const Vector3 CushionC1(-118.8f, 3.63f, -63.5f);
+const Vector3 CushionC2(  -8.2f, 3.63f, -63.5f);
+const Vector3 CushionC3(   8.2f, 3.63f, -63.5f);
+const Vector3 CushionC4( 118.8f, 3.63f, -63.5f);
+
+const Vector3 CushionD1(-118.8f, 3.63f,  63.5f);
+const Vector3 CushionD2(  -8.2f, 3.63f,  63.5f);
+const Vector3 CushionD3(   8.2f, 3.63f,  63.5f);
+const Vector3 CushionD4( 118.8f, 3.63f,  63.5f);</pre></div>
+</section>
+
+<section class="panel page hidden" id="jaws">
+<h2>4. コーナーポケットのジョー端点</h2><p class="muted">前回の斜め端点をX/Z入れ替えしたものです。各A-Bの組を結びます。</p>
+<div class="scroll"><table><thead><tr><th>名前</th><th>X</th><th>Y</th><th>Z</th></tr></thead><tbody>
+<tr><td>JawLeftFarA</td><td>118.8</td><td>3.63</td><td>-63.5</td></tr><tr><td>JawLeftFarB</td><td>127</td><td>3.63</td><td>-55.3</td></tr>
+<tr><td>JawRightFarA</td><td>118.8</td><td>3.63</td><td>63.5</td></tr><tr><td>JawRightFarB</td><td>127</td><td>3.63</td><td>55.3</td></tr>
+<tr><td>JawLeftNearA</td><td>-118.8</td><td>3.63</td><td>-63.5</td></tr><tr><td>JawLeftNearB</td><td>-127</td><td>3.63</td><td>-55.3</td></tr>
+<tr><td>JawRightNearA</td><td>-118.8</td><td>3.63</td><td>63.5</td></tr><tr><td>JawRightNearB</td><td>-127</td><td>3.63</td><td>55.3</td></tr>
+</tbody></table></div>
+<div class="code"><button data-copy="jawCode">コピー</button><pre id="jawCode">const Vector3 JawLeftFarA ( 118.8f, 3.63f, -63.5f);
+const Vector3 JawLeftFarB ( 127.0f, 3.63f, -55.3f);
+const Vector3 JawRightFarA( 118.8f, 3.63f,  63.5f);
+const Vector3 JawRightFarB( 127.0f, 3.63f,  55.3f);
+
+const Vector3 JawLeftNearA (-118.8f, 3.63f, -63.5f);
+const Vector3 JawLeftNearB (-127.0f, 3.63f, -55.3f);
+const Vector3 JawRightNearA(-118.8f, 3.63f,  63.5f);
+const Vector3 JawRightNearB(-127.0f, 3.63f,  55.3f);</pre></div>
+</section>
+
+<section class="panel page hidden" id="rail">
+<h2>5. 外枠の四隅</h2><p class="muted">レール幅15 cmとした外接矩形。外枠寸法は幅157 × 長さ284 cmです。</p>
+<div class="scroll"><table><thead><tr><th>名前</th><th>X</th><th>Y</th><th>Z</th></tr></thead><tbody>
+<tr><td>RailA（奥左）</td><td>142</td><td>任意</td><td>-78.5</td></tr>
+<tr><td>RailB（奥右）</td><td>142</td><td>任意</td><td>78.5</td></tr>
+<tr><td>RailC（手前右）</td><td>-142</td><td>任意</td><td>78.5</td></tr>
+<tr><td>RailD（手前左）</td><td>-142</td><td>任意</td><td>-78.5</td></tr>
+</tbody></table></div>
+<div class="code"><button data-copy="railCode">コピー</button><pre id="railCode">const Vector3 RailA( 142.0f, railY, -78.5f);
+const Vector3 RailB( 142.0f, railY,  78.5f);
+const Vector3 RailC(-142.0f, railY,  78.5f);
+const Vector3 RailD(-142.0f, railY, -78.5f);</pre></div>
+<p class="muted">railYはレール上面など、モデル側で決めた高さに置き換えてください。</p>
+</section>
+
+<section class="panel page hidden" id="dims">
+<h2>6. 寸法定数</h2><p class="muted">モデル全体で共通利用する寸法値です。</p>
+<div class="scroll"><table><thead><tr><th>定数</th><th>値（cm）</th><th>説明</th></tr></thead><tbody>
+<tr><td>TABLE_LENGTH</td><td>254.0</td><td>プレイ面の長辺（X）</td></tr>
+<tr><td>TABLE_WIDTH</td><td>127.0</td><td>プレイ面の短辺（Z）</td></tr>
+<tr><td>TABLE_HALF_LENGTH</td><td>127.0</td><td>長辺の半分</td></tr>
+<tr><td>TABLE_HALF_WIDTH</td><td>63.5</td><td>短辺の半分</td></tr>
+<tr><td>BALL_RADIUS</td><td>2.8575</td><td>標準ボール半径</td></tr>
+<tr><td>CUSHION_HEIGHT</td><td>3.63</td><td>ラシャ面からノーズ上端の目安</td></tr>
+<tr><td>RAIL_WIDTH</td><td>15.0</td><td>レール幅の仮定値</td></tr>
+<tr><td>CORNER_POCKET_WIDTH</td><td>11.6</td><td>コーナー開口幅の近似</td></tr>
+<tr><td>CORNER_POCKET_RADIUS</td><td>5.8</td><td>円形近似半径</td></tr>
+<tr><td>SIDE_POCKET_WIDTH</td><td>12.9</td><td>サイド開口幅の近似</td></tr>
+<tr><td>SIDE_POCKET_RADIUS</td><td>6.45</td><td>円形近似半径</td></tr>
+</tbody></table></div>
+<div class="code"><button data-copy="dimCode">コピー</button><pre id="dimCode">constexpr float TABLE_LENGTH = 254.0f; // X方向
+constexpr float TABLE_WIDTH = 127.0f;  // Z方向
+constexpr float TABLE_HALF_LENGTH = 127.0f;
+constexpr float TABLE_HALF_WIDTH = 63.5f;
+
+constexpr float BALL_RADIUS = 2.8575f;
+constexpr float CUSHION_HEIGHT = 3.63f;
+constexpr float RAIL_WIDTH = 15.0f;
+
+constexpr float CORNER_POCKET_WIDTH = 11.6f;
+constexpr float CORNER_POCKET_RADIUS = 5.8f;
+constexpr float SIDE_POCKET_WIDTH = 12.9f;
+constexpr float SIDE_POCKET_RADIUS = 6.45f;</pre></div>
+</section>
+
+<footer>寸法・座標はモデリング用の基準値および近似値です。実際の競技台の形状・ポケット加工寸法とは差があります。</footer>
+</main>
+<div id="toast">コピーしました</div>
+<script>
+const tabs=[...document.querySelectorAll('.tab')];
+tabs.forEach(t=>t.addEventListener('click',()=>{
+  tabs.forEach(x=>x.setAttribute('aria-selected',String(x===t)));
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('hidden',p.id!==t.dataset.target));
+}));
+function toast(){const e=document.getElementById('toast');e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1300)}
+async function copyText(s){try{await navigator.clipboard.writeText(s)}catch(e){const a=document.createElement('textarea');a.value=s;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}toast()}
+document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',()=>copyText(document.getElementById(b.dataset.copy).innerText)));
+document.getElementById('copyDims').addEventListener('click',()=>copyText(document.getElementById('dimCode').innerText));
+document.getElementById('copyAll').addEventListener('click',()=>{
+ const ids=['surfaceCode','pocketCode','cushionCode','jawCode','railCode','dimCode'];
+ copyText(ids.map(id=>document.getElementById(id).innerText).join('\n\n'));
+});
+</script>
+</body>
+</html>
