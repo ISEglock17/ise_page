@@ -1,0 +1,79 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3Dビリヤード台 拡張座標設計書</title>
+<style>
+:root{--bg:#f3f6f8;--card:#fff;--ink:#1b2732;--muted:#637181;--line:#d9e0e6;--green:#176b55}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 system-ui,-apple-system,"Noto Sans JP",sans-serif}
+header{background:#173e35;color:#fff;padding:25px 18px}header>div,main{max-width:1080px;margin:auto}h1{font-size:clamp(23px,4vw,34px);margin:0}header p{margin:5px 0 0;color:#dcebe5}
+main{padding:16px}section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:17px;margin-bottom:15px}
+h2{font-size:21px;margin:0 0 12px;padding-bottom:7px;border-bottom:2px solid #e7efeb}h3{font-size:17px;margin:18px 0 8px}
+.nav{position:sticky;top:0;z-index:5;background:#f3f6f8ed;backdrop-filter:blur(7px);padding:8px 0;display:flex;flex-wrap:wrap;gap:5px}
+a,button{border:0;border-radius:7px;background:var(--green);color:white;padding:8px 11px;text-decoration:none;cursor:pointer;font:inherit;font-size:13px}
+button:hover,a:hover{filter:brightness(.9)}button.alt{background:#34485b}
+table{width:100%;border-collapse:collapse;display:block;overflow-x:auto;font-variant-numeric:tabular-nums;font-size:14px;margin:8px 0 12px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:right}th:first-child,td:first-child{text-align:left}thead{background:#eef2f4}
+details{border:1px solid var(--line);border-radius:8px;padding:9px 12px;margin:8px 0}summary{cursor:pointer;font-weight:650}
+.note{background:#fff7e6;border-left:4px solid #d49b32;padding:11px 13px;border-radius:5px;margin:10px 0}
+.info{background:#eaf3ef;border-left:4px solid var(--green);padding:11px 13px;border-radius:5px;margin:10px 0}
+.muted{color:var(--muted)}pre{background:#111b24;color:#e6edf3;padding:14px;border-radius:9px;overflow:auto;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:9px}.metric{background:#f0f4f5;border-radius:8px;padding:11px}.metric b{display:block;font-size:20px}
+svg{display:block;width:100%;max-width:720px;margin:12px auto;background:#edf2ef;border-radius:9px}
+footer{text-align:center;color:var(--muted);padding:18px}
+@media(max-width:600px){main{padding:9px}section{padding:12px}}
+</style></head><body>
+<header><div><h1>3Dビリヤード台 拡張座標設計書</h1><p>クッション・ジョー・ポケット円柱・外枠・側板・脚｜単位 cm</p></div></header>
+<main>
+<nav class="nav"><a href="#base">基本情報</a><a href="#cushions">クッション</a><a href="#jaws">ジョー</a><a href="#pockets">ポケット</a><a href="#frame">外枠</a><a href="#apron">側板</a><a href="#legs">脚</a><a href="#cpp">C++コード</a></nav>
+<section id="base"><h2>1. 座標系・基本寸法</h2>
+<div class="grid"><div class="metric">プレイ面長さ（X）<b>254.0 cm</b></div><div class="metric">プレイ面幅（Z）<b>127.0 cm</b></div><div class="metric">ボール半径<b>2.8575 cm</b></div><div class="metric">クッション高さ<b>3.63 cm</b></div></div>
+<ul><li>原点 (0,0,0)：プレイ面中央</li><li>Y=0：ラシャ面。上方向が正、台の下方向が負。</li><li>X：長辺方向、Z：短辺方向。</li><li>全座標の単位はcm。</li></ul>
+<div class="note"><b>注意：</b>プレイ面寸法・元のクッション・ポケット中心・開口幅は元資料を継承。ジョー、ポケット深さ、外枠・側板・脚はモデリング用の仮定値です。実物のメーカー図面に基づく確定寸法ではありません。</div>
+<svg viewBox="0 0 720 385" aria-label="台の上面概略図"><rect x="90" y="40" width="540" height="300" rx="8" fill="#76513b"/><rect x="120" y="70" width="480" height="240" fill="#27785e" stroke="#d8bd95" stroke-width="9"/><g fill="#101820"><circle cx="120" cy="70" r="15"/><circle cx="360" cy="70" r="15"/><circle cx="600" cy="70" r="15"/><circle cx="120" cy="310" r="15"/><circle cx="360" cy="310" r="15"/><circle cx="600" cy="310" r="15"/></g><g fill="white" font-size="14"><text x="360" y="23" text-anchor="middle">奥 Z=+63.5</text><text x="360" y="367" text-anchor="middle">手前 Z=-63.5</text><text x="360" y="195" text-anchor="middle">254 × 127 cm</text><text x="55" y="195" text-anchor="middle" transform="rotate(-90 55 195)">X=-127</text><text x="665" y="195" text-anchor="middle" transform="rotate(90 665 195)">X=+127</text></g></svg>
+<p class="muted">配置の概念図です。ジョーの傾斜やポケットの実形状を正確に描いたものではありません。</p>
+</section>
+<section id="cushions"><h2>2. クッション6本・各8頂点</h2><p>元資料の頂点順序を維持。V1～V4が始点側断面、V5～V8が終点側断面です。</p><div class="note">CUSHION_GAP=2.0cm、CUSHION_BASE_DEPTH=2.0cmは仮値。下表は元ページの8頂点座標を引き継いでいます。</div><div id="cushionList"></div></section>
+<section id="jaws"><h2>3. ジョー8か所・各8頂点</h2><p>V1～V4が下側、V5～V8が上側です。各ジョーはクッション端部につながる8頂点のブロックとして定義しています。</p><div class="info"><b>接続：</b>コーナージョーは長辺側と短辺側のクッション端部をつなぎます。サイドジョーはサイドポケットの左右にある長辺側クッション端部に接続します。</div><div id="jawList"></div></section>
+<section id="pockets"><h2>4. ポケット6個（円柱）</h2><p>円柱軸はY方向。中心座標はラシャ面Y=0、底面はY=-12cmとする仮定です。</p><div id="pocketList"></div><div class="note">半径は開口幅÷2の簡易値（コーナー5.8cm、サイド6.45cm）。実際のポケットは円形とは限らず、コーナーの角丸形状やサイドの楕円形状、落とし込み形状は別途調整してください。深さ12cmは仮値です。</div></section>
+<section id="frame"><h2>5. テーブル外枠</h2><p>外枠幅15cm、Y方向厚さ8cmを仮定。4本の直方体で構成します。外寸はX方向284cm（±142）、Z方向157cm（±78.5）です。</p><div class="note">ポケット付近の切り欠きは未設定です。枠材とジョー・クッションの干渉を確認し、必要に応じて枠材を分割してください。</div><div id="frameList"></div></section>
+<section id="apron"><h2>6. 台の側板（幕板）</h2><p>高さ20cm、厚さ15cmを仮定し、Y=-28～-8cmに配置。</p><div id="apronList"></div></section>
+<section id="legs"><h2>7. テーブル脚4本</h2><p>脚は直方体。幅15cm、高さ47cm。脚中心はX=±125、Z=±56cm。</p><div id="legList"></div></section>
+<section id="cpp"><h2>8. C++定数・全追加座標</h2><p>Vector3型を想定した定義です。std::は使用していません。</p><button id="copyAll">全定数・ジョー・ポケット・枠・側板・脚をコピー</button><pre><code id="codeAll"></code></pre></section>
+<section><h2>9. メッシュ生成時の注意</h2><ul><li>頂点座標だけでは面は生成されないため、三角形のインデックス配列を別途定義してください。</li><li>面の表裏は頂点の巻き順で決まります。バックフェースカリングを使う場合は法線方向を確認してください。</li><li>ジョーとクッションの接合面が重複するとちらつく場合があります。内部面を描画しないか、頂点を共有してください。</li><li>ポケット円柱は円周分割数（例：24～32）を指定して生成します。円柱の上面を塞ぐかどうかは穴の表現方式に合わせてください。</li></ul></section>
+<footer>3Dビリヤード台 拡張座標設計書｜単位 cm｜追加部位の仮定寸法を明記</footer>
+</main>
+<script>
+const D={"jaws": [{"name": "BackRightCornerJaw", "vertices": [[118.8, 0, 63.5], [127, 0, 55.3], [125, 0, 55.3], [118.8, 0, 61.5], [118.8, 3.63, 63.5], [127, 3.63, 55.3], [125, 3.63, 55.3], [118.8, 3.63, 61.5]], "note": "長辺側・短辺側クッションの端部をつなぐ面取りブロック。近似形状。"}, {"name": "BackLeftCornerJaw", "vertices": [[-118.8, 0, 63.5], [-127, 0, 55.3], [-125, 0, 55.3], [-118.8, 0, 61.5], [-118.8, 3.63, 63.5], [-127, 3.63, 55.3], [-125, 3.63, 55.3], [-118.8, 3.63, 61.5]], "note": "長辺側・短辺側クッションの端部をつなぐ面取りブロック。近似形状。"}, {"name": "FrontRightCornerJaw", "vertices": [[118.8, 0, -63.5], [127, 0, -55.3], [125, 0, -55.3], [118.8, 0, -61.5], [118.8, 3.63, -63.5], [127, 3.63, -55.3], [125, 3.63, -55.3], [118.8, 3.63, -61.5]], "note": "長辺側・短辺側クッションの端部をつなぐ面取りブロック。近似形状。"}, {"name": "FrontLeftCornerJaw", "vertices": [[-118.8, 0, -63.5], [-127, 0, -55.3], [-125, 0, -55.3], [-118.8, 0, -61.5], [-118.8, 3.63, -63.5], [-127, 3.63, -55.3], [-125, 3.63, -55.3], [-118.8, 3.63, -61.5]], "note": "長辺側・短辺側クッションの端部をつなぐ面取りブロック。近似形状。"}, {"name": "BackLeftSideJaw", "vertices": [[-8.2, 0, 63.5], [-8.2, 0, 61.5], [-6.45, 0, 63.5], [-6.45, 0, 62.3], [-8.2, 3.63, 63.5], [-8.2, 3.63, 61.5], [-6.45, 3.63, 63.5], [-6.45, 3.63, 62.3]], "note": "サイドポケット側のクッション端部。開口側へ斜めに絞る近似形状。"}, {"name": "BackRightSideJaw", "vertices": [[8.2, 0, 63.5], [8.2, 0, 61.5], [6.45, 0, 63.5], [6.45, 0, 62.3], [8.2, 3.63, 63.5], [8.2, 3.63, 61.5], [6.45, 3.63, 63.5], [6.45, 3.63, 62.3]], "note": "サイドポケット側のクッション端部。開口側へ斜めに絞る近似形状。"}, {"name": "FrontLeftSideJaw", "vertices": [[-8.2, 0, -63.5], [-8.2, 0, -61.5], [-6.45, 0, -63.5], [-6.45, 0, -62.3], [-8.2, 3.63, -63.5], [-8.2, 3.63, -61.5], [-6.45, 3.63, -63.5], [-6.45, 3.63, -62.3]], "note": "サイドポケット側のクッション端部。開口側へ斜めに絞る近似形状。"}, {"name": "FrontRightSideJaw", "vertices": [[8.2, 0, -63.5], [8.2, 0, -61.5], [6.45, 0, -63.5], [6.45, 0, -62.3], [8.2, 3.63, -63.5], [8.2, 3.63, -61.5], [6.45, 3.63, -63.5], [6.45, 3.63, -62.3]], "note": "サイドポケット側のクッション端部。開口側へ斜めに絞る近似形状。"}], "frames": [{"name": "BackLongFrame", "vertices": [[-142, -8, 63.5], [142, -8, 63.5], [142, -8, 78.5], [-142, -8, 78.5], [-142, 0, 63.5], [142, 0, 63.5], [142, 0, 78.5], [-142, 0, 78.5]]}, {"name": "FrontLongFrame", "vertices": [[-142, -8, -78.5], [142, -8, -78.5], [142, -8, -63.5], [-142, -8, -63.5], [-142, 0, -78.5], [142, 0, -78.5], [142, 0, -63.5], [-142, 0, -63.5]]}, {"name": "LeftShortFrame", "vertices": [[-142, -8, -63.5], [-127, -8, -63.5], [-127, -8, 63.5], [-142, -8, 63.5], [-142, 0, -63.5], [-127, 0, -63.5], [-127, 0, 63.5], [-142, 0, 63.5]]}, {"name": "RightShortFrame", "vertices": [[127, -8, -63.5], [142, -8, -63.5], [142, -8, 63.5], [127, -8, 63.5], [127, 0, -63.5], [142, 0, -63.5], [142, 0, 63.5], [127, 0, 63.5]]}], "aprons": [{"name": "BackApron", "vertices": [[-142, -28, 63.5], [142, -28, 63.5], [142, -28, 78.5], [-142, -28, 78.5], [-142, -8, 63.5], [142, -8, 63.5], [142, -8, 78.5], [-142, -8, 78.5]]}, {"name": "FrontApron", "vertices": [[-142, -28, -78.5], [142, -28, -78.5], [142, -28, -63.5], [-142, -28, -63.5], [-142, -8, -78.5], [142, -8, -78.5], [142, -8, -63.5], [-142, -8, -63.5]]}, {"name": "LeftApron", "vertices": [[-142, -28, -63.5], [-127, -28, -63.5], [-127, -28, 63.5], [-142, -28, 63.5], [-142, -8, -63.5], [-127, -8, -63.5], [-127, -8, 63.5], [-142, -8, 63.5]]}, {"name": "RightApron", "vertices": [[127, -28, -63.5], [142, -28, -63.5], [142, -28, 63.5], [127, -28, 63.5], [127, -8, -63.5], [142, -8, -63.5], [142, -8, 63.5], [127, -8, 63.5]]}], "legs": [{"name": "FrontLeftLeg", "vertices": [[-132.5, -75, -63.5], [-117.5, -75, -63.5], [-117.5, -75, -48.5], [-132.5, -75, -48.5], [-132.5, -28, -63.5], [-117.5, -28, -63.5], [-117.5, -28, -48.5], [-132.5, -28, -48.5]]}, {"name": "BackLeftLeg", "vertices": [[-132.5, -75, 48.5], [-117.5, -75, 48.5], [-117.5, -75, 63.5], [-132.5, -75, 63.5], [-132.5, -28, 48.5], [-117.5, -28, 48.5], [-117.5, -28, 63.5], [-132.5, -28, 63.5]]}, {"name": "FrontRightLeg", "vertices": [[117.5, -75, -63.5], [132.5, -75, -63.5], [132.5, -75, -48.5], [117.5, -75, -48.5], [117.5, -28, -63.5], [132.5, -28, -63.5], [132.5, -28, -48.5], [117.5, -28, -48.5]]}, {"name": "BackRightLeg", "vertices": [[117.5, -75, 48.5], [132.5, -75, 48.5], [132.5, -75, 63.5], [117.5, -75, 63.5], [117.5, -28, 48.5], [132.5, -28, 48.5], [132.5, -28, 63.5], [117.5, -28, 63.5]]}], "pockets": [{"name": "FrontLeftCorner", "center": [-127, 0, -63.5], "radius": 5.8, "bottomY": -12}, {"name": "FrontRightCorner", "center": [127, 0, -63.5], "radius": 5.8, "bottomY": -12}, {"name": "BackLeftCorner", "center": [-127, 0, 63.5], "radius": 5.8, "bottomY": -12}, {"name": "BackRightCorner", "center": [127, 0, 63.5], "radius": 5.8, "bottomY": -12}, {"name": "FrontSide", "center": [0, 0, -63.5], "radius": 6.45, "bottomY": -12}, {"name": "BackSide", "center": [0, 0, 63.5], "radius": 6.45, "bottomY": -12}], "cushions": [{"name": "BackLeftCushion", "vertices": [[-118.8, 0, 63.5], [-118.8, 0, 61.5], [-118.8, 3.63, 63.5], [-118.8, 3.63, 61.5], [-8.2, 0, 63.5], [-8.2, 0, 61.5], [-8.2, 3.63, 63.5], [-8.2, 3.63, 61.5]]}, {"name": "BackRightCushion", "vertices": [[8.2, 0, 63.5], [8.2, 0, 61.5], [8.2, 3.63, 63.5], [8.2, 3.63, 61.5], [118.8, 0, 63.5], [118.8, 0, 61.5], [118.8, 3.63, 63.5], [118.8, 3.63, 61.5]]}, {"name": "FrontLeftCushion", "vertices": [[-118.8, 0, -63.5], [-118.8, 0, -61.5], [-118.8, 3.63, -63.5], [-118.8, 3.63, -61.5], [-8.2, 0, -63.5], [-8.2, 0, -61.5], [-8.2, 3.63, -63.5], [-8.2, 3.63, -61.5]]}, {"name": "FrontRightCushion", "vertices": [[8.2, 0, -63.5], [8.2, 0, -61.5], [8.2, 3.63, -63.5], [8.2, 3.63, -61.5], [118.8, 0, -63.5], [118.8, 0, -61.5], [118.8, 3.63, -63.5], [118.8, 3.63, -61.5]]}, {"name": "LeftSideCushion", "vertices": [[-127, 0, -55.3], [-125, 0, -55.3], [-127, 3.63, -55.3], [-125, 3.63, -55.3], [-127, 0, 55.3], [-125, 0, 55.3], [-127, 3.63, 55.3], [-125, 3.63, 55.3]]}, {"name": "RightSideCushion", "vertices": [[127, 0, -55.3], [125, 0, -55.3], [127, 3.63, -55.3], [125, 3.63, -55.3], [127, 0, 55.3], [125, 0, 55.3], [127, 3.63, 55.3], [125, 3.63, 55.3]]}]};
+const f=n=>Number(n).toFixed(3);
+function table(vertices){return '<table><thead><tr><th>頂点</th><th>X</th><th>Y</th><th>Z</th></tr></thead><tbody>'+vertices.map((p,i)=>`<tr><td>V${i+1}</td><td>${f(p[0])}</td><td>${f(p[1])}</td><td>${f(p[2])}</td></tr>`).join('')+'</tbody></table>'}
+function codeFor(item){return item.vertices.map((p,i)=>`const Vector3 ${item.name}_V${i+1}(${f(p[0])}f, ${f(p[1])}f, ${f(p[2])}f);`).join('\n')}
+function listItems(id,items,notes=false){document.getElementById(id).innerHTML=items.map(o=>`<details><summary>${o.name} — 8頂点</summary>${notes&&o.note?`<p class="muted">${o.note}</p>`:''}${table(o.vertices)}<button class="copy" data-code="${encodeURIComponent(codeFor(o))}">この部材のC++座標をコピー</button></details>`).join('')}
+listItems('cushionList',D.cushions);
+listItems('jawList',D.jaws,true);
+listItems('frameList',D.frames);
+listItems('apronList',D.aprons);
+listItems('legList',D.legs);
+document.getElementById('pocketList').innerHTML='<table><thead><tr><th>ポケット</th><th>中心X</th><th>中心Y</th><th>中心Z</th><th>半径</th><th>底面Y</th></tr></thead><tbody>'+D.pockets.map(p=>`<tr><td>${p.name}</td><td>${f(p.center[0])}</td><td>0.000</td><td>${f(p.center[2])}</td><td>${f(p.radius)}</td><td>${f(p.bottomY)}</td></tr>`).join('')+'</tbody></table><button id="copyPocket">ポケット円柱定義をコピー</button>';
+const constants=`// 単位 cm / 原点はプレイ面中央 / Y=0 がラシャ面
+constexpr float TABLE_LENGTH = 254.0f;
+constexpr float TABLE_WIDTH = 127.0f;
+constexpr float BALL_RADIUS = 2.8575f;
+constexpr float CUSHION_HEIGHT = 3.63f;
+constexpr float CUSHION_GAP = 2.0f; // 仮値
+constexpr float CUSHION_BASE_DEPTH = 2.0f; // 仮値
+constexpr float CORNER_POCKET_OPENING = 11.6f;
+constexpr float SIDE_POCKET_OPENING = 12.9f;
+constexpr float POCKET_DEPTH = 12.0f; // 仮値
+constexpr float TABLE_FRAME_WIDTH = 15.0f; // 仮値
+constexpr float TABLE_FRAME_HEIGHT = 8.0f; // 仮値
+constexpr float TABLE_APRON_HEIGHT = 20.0f; // 仮値
+constexpr float TABLE_LEG_WIDTH = 15.0f; // 仮値
+constexpr float TABLE_LEG_HEIGHT = 47.0f; // 仮値
+`;
+const pocketCode=D.pockets.map(p=>`// ${p.name}\nconst Vector3 ${p.name}_Center(${f(p.center[0])}f, 0.0f, ${f(p.center[2])}f);\nconstexpr float ${p.name}_Radius = ${f(p.radius)}f;\nconstexpr float ${p.name}_Depth = 12.0f;`).join('\n\n');
+const groups=[['Jaw',D.jaws],['Frame',D.frames],['Apron',D.aprons],['Leg',D.legs]];
+const geometryCode=groups.map(([label,items])=>'// '+label+'\n'+items.map(codeFor).join('\n\n')).join('\n\n');
+document.getElementById('codeAll').textContent=constants+'\n// Pocket cylinders\n'+pocketCode+'\n\n'+geometryCode;
+async function copy(t,b){try{await navigator.clipboard.writeText(t);b.textContent='コピーしました';}catch(e){b.textContent='コピーに失敗（ブラウザの権限を確認）';}}
+document.addEventListener('click',e=>{const b=e.target.closest('button.copy');if(b)copy(decodeURIComponent(b.dataset.code),b);});
+document.getElementById('copyAll').addEventListener('click',e=>copy(document.getElementById('codeAll').textContent,e.target));
+document.getElementById('copyPocket').addEventListener('click',e=>copy(pocketCode,e.target));
+</script></body></html>
