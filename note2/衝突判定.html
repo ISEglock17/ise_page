@@ -1,0 +1,311 @@
+<!DOCTYPE html> <html lang="ja"> <head> <meta charset="UTF-8"> <meta name="viewport" content="width=device-width, initial-scale=1.0"> <title>3Dビリヤード CCD物理演算・実装解説</title> <style> :root { --bg: #f3f5f7; --surface: #fff; --text: #263238; --sub: #607d8b; --primary: #176b50; --border: #dce3e8; --code: #17212b; --accent: #eaf4ef; } \* { box-sizing: border-box; } body { margin: 0; background: var(--bg); color: var(--text); font-family: "Meiryo", "Noto Sans JP", sans-serif; line-height: 1.8; } header { background: #173f35; color: white; padding: 38px 20px; } header .inner, main { max-width: 1100px; margin: auto; } header h1 { margin: 0 0 8px; font-size: 27px; } header p { margin: 0; color: #d8e9e1; } main { padding: 25px 18px 60px; } section { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 25px; margin-bottom: 24px; } h2 { border-left: 5px solid var(--primary); padding-left: 12px; margin-top: 0; font-size: 22px; } h3 { margin-top: 30px; border-bottom: 1px solid var(--border); padding-bottom: 7px; } p { margin: 10px 0; } .note, .warning { padding: 13px 16px; margin: 15px 0; border-left: 4px solid; } .note { background: var(--accent); border-color: var(--primary); } .warning { background: #fff5e5; border-color: #e59b26; } pre { background: var(--code); color: #e6edf3; padding: 18px; border-radius: 8px; overflow-x: auto; line-height: 1.55; font-size: 13px; tab-size: 4; } code { font-family: Consolas, monospace; } table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; } th, td { border: 1px solid var(--border); padding: 9px 11px; text-align: left; } th { background: #edf2f4; } .formula { background: #f1f4f6; padding: 13px; border-radius: 6px; font-family: Consolas, monospace; overflow-x: auto; margin: 12px 0; } .diagram { background: #f6f8f9; border: 1px solid var(--border); padding: 15px; border-radius: 7px; overflow-x: auto; font-family: Consolas, monospace; white-space: pre; line-height: 1.5; } .small { color: var(--sub); font-size: 13px; } footer { text-align: center; padding: 25px; color: var(--sub); font-size: 13px; } </style> </head> <body>
+
+<header> <div class="inner"> <h1>3Dビリヤード CCD物理演算・実装解説</h1> <p>TransformComponent / RigitbodyComponent / BallActor / CushionActor を用いた連続衝突判定</p> </div> </header>
+
+<main>
+
+<section> <h2>1. はじめに</h2> <p> 本資料では、3Dビリヤードゲームにおけるボールの移動、 ボール同士の衝突、クッションとの衝突を実装するための物理演算について解説する。 特に、ボールが高速で移動した際に衝突判定をすり抜ける 「トンネリング」への対策として、CCD（Continuous Collision Detection）を実装する。 </p> <div class="note"> <strong>今回の前提</strong> <ul> <li>座標単位は cm</li> <li>テーブル中央を x = 0、z = 0 とする</li> <li>x 軸をテーブルの長辺方向、z 軸を短辺方向とする</li> <li>y 軸を高さ方向とする</li> <li>ボール半径は 2.85cm</li> <li>物理演算は120Hz（1/120秒）で実行する</li> <li>ボールの移動・衝突は主にxz平面で計算する</li> </ul> </div> </section>
+
+<section> <h2>2. 通常の衝突判定で発生する問題</h2> <h3>2.1 離散的な衝突判定</h3> <p> 一般的な物理演算では、1フレームごとにボールの位置を更新し、 更新後の位置で衝突しているかどうかを判定する。 </p> <pre><code>// 通常の位置更新 position += velocity \* deltaTime;
+
+// 更新後の位置で衝突判定 if (IsColliding()) { ResolveCollision(); }</code></pre>
+
+<p> しかし、速度が大きい場合、1フレームの間にボールがクッションや 他のボールを通り越してしまう可能性がある。 </p>
+
+<h3>2.2 クッションをすり抜ける具体例</h3> <table> <tr><th>項目</th><th>値</th></tr> <tr><td>初期位置</td><td>x = 110cm</td></tr> <tr><td>速度</td><td>3000cm/s</td></tr> <tr><td>ボール半径</td><td>2.85cm</td></tr> <tr><td>クッション位置</td><td>x = 127cm</td></tr> <tr><td>物理演算の時間間隔</td><td>1/120秒</td></tr> </table>
+
+<p>1フレームで進む距離は次のようになる。</p> <div class="formula">移動距離 = 3000 × (1 / 120) = 25cm</div> <p>したがって、更新後のボール中心位置は次のようになる。</p> <div class="formula">x = 110 + 25 = 135cm</div> <p> ボールがクッションに接触する際の中心位置は、 x = 127 - 2.85 = 124.15cm である。 しかし、更新後の位置は135cmなので、クッションを通り越してしまう。 </p> <div class="warning"> ボールの直径は5.7cmである。 1フレームの移動距離が直径を超える場合、離散的な判定だけでは ボール同士の衝突も見逃す可能性がある。 </div> </section>
+
+<section> <h2>3. CCD（連続衝突判定）の基本</h2> <p> CCDでは、フレーム開始時と終了時の位置だけを比較するのではなく、 その間の移動経路上で衝突が発生する時刻を計算する。 </p> <div class="diagram"> 通常の判定
+
+開始位置 ● ---------------------- ● 終了位置 クッション │ 通り越してしまう
+
+CCD
+
+開始位置 ● -------- ● ↑ 衝突位置 │ クッション </div>
+
+<h3>3.1 基本的な処理手順</h3> <ol> <li>現在の残り時間内で発生する衝突をすべて調べる。</li> <li>最も早く発生する衝突時刻を求める。</li> <li>その時刻まで全ボールを移動させる。</li> <li>衝突したボールの速度を変更する。</li> <li>残り時間について同じ処理を繰り返す。</li> </ol> <div class="diagram"> ┌──────────────────────────┐ │ 残り時間 = 1/120秒 │ └────────────┬─────────────┘ ↓ 最初の衝突を検索 ↓ 最も早い衝突時刻 ↓ 衝突時刻まで移動 ↓ 衝突を解決 ↓ 残り時間を更新 ↓ 残り時間がある？ ┌──┴──┐ │ │ YES NO │ │ 再検索 終了 </div> </section>
+
+<section> <h2>4. クッションとの衝突時刻の計算</h2> <p> クッションは、ボールが接触する境界を線分として扱う。 ボール中心とクッションの距離が半径と等しくなる時刻を求める。 </p>
+
+<h3>4.1 使用する値</h3> <table> <tr><th>変数</th><th>意味</th></tr> <tr><td>P</td><td>ボールの現在位置</td></tr> <tr><td>V</td><td>ボールの速度</td></tr> <tr><td>A</td><td>クッション線分の始点</td></tr> <tr><td>B</td><td>クッション線分の終点</td></tr> <tr><td>N</td><td>プレイエリア側を向く法線</td></tr> <tr><td>r</td><td>ボールの半径</td></tr> </table>
+
+<h3>4.2 法線方向の距離</h3> <p>ボール中心からクッションまでの符号付き距離を求める。</p> <div class="formula">d = (P - A)・N</div> <p>ボール速度の法線方向成分を求める。</p> <div class="formula">vn = V・N</div> <p> Nはプレイエリア側を向いているため、vnが負ならボールはクッションへ近づいている。 vnが0以上なら、この方向からの衝突は発生しない。 </p>
+
+<h3>4.3 衝突時刻</h3> <p>衝突時には、ボール中心とクッションの距離が半径rになる。</p> <div class="formula">d + vn × t = r</div> <p>これをtについて解く。</p> <div class="formula">t = (r - d) / vn</div> <p>ただし、次の条件を満たす必要がある。</p> <ul> <li>vn が負であること</li> <li>t が0以上であること</li> <li>t が残り時間以内であること</li> <li>衝突位置が線分ABの範囲内であること</li> </ul>
+
+<h3>4.4 線分上に衝突するかの確認</h3> <p>衝突時のボール中心位置を求める。</p> <div class="formula">P_hit = P + V × t</div> <p>クッション線分の方向ベクトルを求める。</p> <div class="formula">S = B - A</div> <p>衝突位置を線分に射影するための係数uを求める。</p> <div class="formula">u = ((P_hit - A)・S) / (S・S)</div> <p> uが0以上1以下なら、衝突位置は線分の範囲内である。 範囲外なら、線分の端点との衝突を別途判定する必要がある。 </p>
+
+<h3>4.5 端点との衝突</h3> <p> 線分の端点は、ボール半径を持つ円として判定する。 ボール中心Pと端点Eとの距離がrになる時刻を求める。 </p> <div class="formula">|P + Vt - E|² = r²</div> <p>Q = P - E と置くと、次の二次方程式になる。</p> <div class="formula"> (V・V)t² + 2(Q・V)t + (Q・Q - r²) = 0 </div> <p> この方程式の最小の非負解が、端点との衝突時刻候補になる。 線分本体と両端点を判定することで、カプセル形状の衝突判定になる。 </p> </section>
+
+<section> <h2>5. クッション衝突の具体的な計算</h2> <p>右側クッションをx = 127cm、内向き法線をN = (-1, 0, 0)とする。</p> <table> <tr><th>項目</th><th>値</th></tr> <tr><td>ボール位置P</td><td>(110, 0, 0)</td></tr> <tr><td>速度V</td><td>(3000, 0, 0)</td></tr> <tr><td>クッション上の点A</td><td>(127, 0, 0)</td></tr> <tr><td>法線N</td><td>(-1, 0, 0)</td></tr> <tr><td>半径r</td><td>2.85cm</td></tr> <tr><td>反発係数e</td><td>0.92</td></tr> </table>
+
+<h3>5.1 距離と速度</h3> <div class="formula"> d = (P - A)・N = (-17, 0, 0)・(-1, 0, 0) = 17cm </div> <div class="formula"> vn = V・N = (3000, 0, 0)・(-1, 0, 0) = -3000cm/s </div>
+
+<h3>5.2 衝突時刻</h3> <div class="formula"> t = (r - d) / vn = (2.85 - 17) / -3000 = 0.0047167秒 </div> <p>衝突まで約4.72msである。</p>
+
+<h3>5.3 衝突位置</h3> <div class="formula"> P_hit = P + V × t = (110, 0, 0) + (3000, 0, 0) × 0.0047167 = (124.15, 0, 0) </div>
+
+<h3>5.4 衝突後の速度</h3> <p>固定された壁との反射は、次の式で求められる。</p> <div class="formula">V' = V - (1 + e)(V・N)N</div> <p>今回の値を代入する。</p> <div class="formula"> V' = (3000, 0, 0) - 1.92 × (-3000) × (-1, 0, 0) = (-2760, 0, 0) cm/s </div>
+
+<h3>5.5 残り時間の移動</h3> <div class="formula"> 残り時間 = 1/120 - 0.0047167 = 0.0036166秒 </div> <div class="formula"> 移動距離 = -2760 × 0.0036166 ≒ -9.98cm </div> <div class="formula"> 最終位置 = 124.15 - 9.98 ≒ 114.17cm </div> <div class="note"> CCDを使用することで、1/120秒の間にクッションへ衝突し、 反射した後の位置まで正しく計算できる。 </div> </section>
+
+<section> <h2>6. ボール同士の衝突時刻の計算</h2> <p> ボール同士の衝突は、2つのボールの相対位置と相対速度を利用して計算する。 ボールAを基準として、ボールBがどのように近づいてくるかを考える。 </p>
+
+<h3>6.1 相対位置と相対速度</h3> <div class="formula"> P = P_B - P_A </div> <div class="formula"> V = V_B - V_A </div> <p>2つのボールの半径の合計をRとする。</p> <div class="formula">R = r_A + r_B</div> <p>衝突条件は次のとおり。</p> <div class="formula">|P + Vt|² = R²</div> <p>展開すると二次方程式になる。</p> <div class="formula"> a = V・V b = 2(P・V) c = P・P - R²
+
+at² + bt + c = 0 </div> <p>判別式は次のとおり。</p> <div class="formula">D = b² - 4ac</div> <p>最小の解を求める。</p> <div class="formula">t = (-b - √D) / (2a)</div> <p> Dが負なら衝突しない。aがほぼ0なら相対速度がほぼ0なので衝突しない。 求めた時刻が残り時間以内であり、接近中であることも確認する。 </p>
+
+<h3>6.2 衝突時の法線</h3> <p>衝突時の相対位置を求める。</p> <div class="formula">P_hit = P + Vt</div> <p>これを正規化すると衝突法線になる。</p> <div class="formula">N = Normalize(P_hit)</div> <p> NはボールAからボールBへ向かう方向になる。 衝突の解決では、この法線方向の速度成分を利用する。 </p> </section>
+
+<section> <h2>7. ボール同士の衝突の具体例</h2> <p>次の条件でA球がB球へ衝突する場合を考える。</p> <table> <tr><th>項目</th><th>A球</th><th>B球</th></tr> <tr><td>初期位置</td><td>(0, 0, 0)</td><td>(10, 0, 0)</td></tr> <tr><td>初速度</td><td>(600, 0, 0)</td><td>(0, 0, 0)</td></tr> <tr><td>半径</td><td>2.85cm</td><td>2.85cm</td></tr> <tr><td>質量</td><td>1.0</td><td>1.0</td></tr> </table>
+
+<h3>7.1 相対位置・速度</h3> <div class="formula"> P = P_B - P_A = (10, 0, 0) V = V_B - V_A = (-600, 0, 0) R = 2.85 + 2.85 = 5.7cm </div>
+
+<h3>7.2 二次方程式の係数</h3> <div class="formula"> a = V・V = 360000 b = 2(P・V) = -12000 c = P・P - R² = 100 - 32.49 = 67.51 </div> <div class="formula"> D = (-12000)² - 4 × 360000 × 67.51 = 144000000 - 97214400 = 46785600 </div> <div class="formula"> t = (12000 - √46785600) / 720000 ≒ 0.0071667秒 </div> <p>約7.17ms後に衝突する。</p>
+
+<h3>7.3 衝突後の速度</h3> <p>衝突時の法線はx方向なので、1次元の衝突として計算できる。</p> <p>質量が等しい場合、反発係数eを用いた衝突後速度は次のようになる。</p> <div class="formula"> v_A' = (m_A v_A + m_B v_B - m_B e(v_A-v_B)) / (m_A + m_B)
+
+v_B' = (m_A v_A + m_B v_B + m_A e(v_A-v_B)) / (m_A + m_B) </div> <p>e = 0.96、質量がともに1の場合、次の結果になる。</p> <div class="formula"> v_A' = 12cm/s v_B' = 588cm/s </div> <p> 完全弾性衝突（e = 1）なら、A球は停止し、B球が600cm/sで進む。 </p> </section>
+
+<section> <h2>8. コンポーネント設計との関係</h2> <p> 物理演算を既存のクラス設計へ組み込む場合、 各クラスの役割を明確に分けることが重要になる。 </p>
+
+<h3>8.1 TransformComponent</h3> <p> TransformComponentは、描画に使用する位置・回転・スケールを保持する。 物理演算で計算したボールの位置を反映し、モデルの描画位置を更新する。 </p> <pre><code>class TransformComponent { private: Vector3 m_position; Vector3 m_rotation; Vector3 m_scale;
+
+public: void SetPosition(const Vector3& position) { m_position = position; }
+
+Vector3 GetPosition() const { return m_position; } };</code></pre>
+
+<h3>8.2 RigitbodyComponent</h3> <p> RigitbodyComponentは、速度・質量・反発係数など物理的な情報を管理する。 ここでは位置を二重管理しないため、位置はTransformComponentを参照し、 RigitbodyComponentには速度などを保持させる構成とする。 </p> <pre><code>class RigitbodyComponent { private: Vector3 m_velocity; float m_mass; float m_restitution; float m_friction;
+
+public: void SetVelocity(const Vector3& velocity) { m_velocity = velocity; }
+
+Vector3 GetVelocity() const { return m_velocity; }
+
+void SetMass(float mass) { m_mass = mass; }
+
+float GetMass() const { return m_mass; }
+
+void SetRestitution(float value) { m_restitution = value; }
+
+float GetRestitution() const { return m_restitution; } };</code></pre>
+
+<h3>8.3 BallActor</h3> <p> BallActorはボール1個を表す。 TransformComponentから位置を取得し、RigitbodyComponentから速度や質量を取得する。 衝突計算そのものはBallActorに持たせず、BallManager側で一括管理する。 </p> <pre><code>class BallActor { private: int m_ballID; int m_ballType;
+
+TransformComponent\* m_transform; RigitbodyComponent\* m_rigitbody; ColliderComponent\* m_collider;
+
+float m_radius; bool m_isPocketed;
+
+public: Vector3 GetPosition() const { return m_transform->GetPosition(); }
+
+void SetPosition(const Vector3& position) { m_transform->SetPosition(position); }
+
+Vector3 GetVelocity() const { return m_rigitbody->GetVelocity(); }
+
+void SetVelocity(const Vector3& velocity) { m_rigitbody->SetVelocity(velocity); }
+
+float GetRadius() const { return m_radius; }
+
+float GetMass() const { return m_rigitbody->GetMass(); }
+
+float GetRestitution() const { return m_rigitbody->GetRestitution(); }
+
+bool IsPocketed() const { return m_isPocketed; } };</code></pre>
+
+<h3>8.4 CushionActor</h3> <p> CushionActorはクッションの形状と衝突境界を管理する。 物理演算ではクッションを静的な線分として扱う。 そのため、クッション自体の速度を毎フレーム更新する必要はない。 </p> <pre><code>struct CollisionLine { Vector3 start; Vector3 end; Vector3 normal;
+
+float restitution; };
+
+class CushionActor { private: TransformComponent\* m_transform; RigitbodyComponent\* m_rigitbody; ColliderComponent\* m_collider;
+
+CollisionLine m_collisionLine;
+
+public: CollisionLine GetCollisionLine() const { return m_collisionLine; }
+
+void SetCollisionLine( const Vector3& start, const Vector3& end, const Vector3& normal, float restitution) { m_collisionLine.start = start; m_collisionLine.end = end; m_collisionLine.normal = Normalize(normal); m_collisionLine.restitution = restitution; } };</code></pre>
+
+<div class="note"> <strong>設計上の注意</strong><br> TransformComponentとRigitbodyComponentの両方に位置を保持すると、 どちらが正しい位置なのか分からなくなる可能性がある。 今回の構成ではTransformComponentを位置の唯一の保持先とし、 RigitbodyComponentは速度などの物理情報を保持する。 </div> </section>
+
+<section> <h2>9. 衝突判定に必要なデータ構造</h2> <p> 衝突判定関数は、衝突が発生する時刻と衝突対象を返す。 BallManagerはその情報を利用して最も早い衝突を選択する。 </p> <pre><code>enum CollisionType { COLLISION_NONE, COLLISION_BALL_BALL, COLLISION_BALL_CUSHION };
+
+struct CollisionInfo { CollisionType type;
+
+BallActor\* ballA; BallActor\* ballB;
+
+CollisionLine\* line;
+
+Vector3 normal; float time; };</code></pre>
+
+<table> <tr><th>メンバー</th><th>用途</th></tr> <tr><td>type</td><td>ボール同士か、ボールとクッションかを識別する</td></tr> <tr><td>ballA</td><td>衝突するボール</td></tr> <tr><td>ballB</td><td>ボール同士の場合の相手ボール</td></tr> <tr><td>line</td><td>クッションとの衝突の場合の線分</td></tr> <tr><td>normal</td><td>衝突時の法線方向</td></tr> <tr><td>time</td><td>現在時刻から衝突までの時間</td></tr> </table> </section>
+
+<section> <h2>10. BallManagerによる物理演算の管理</h2> <p> BallManagerはすべてのボールを管理し、ボール同士およびクッションとの衝突を検索する。 CCDの処理もBallManagerに集約する。 </p>
+
+<h3>10.1 固定時間ステップ</h3> <p> 描画フレームレートと物理演算の実行頻度は必ずしも一致しない。 そのため、Accumulatorを利用して物理演算を一定間隔で実行する。 </p> <pre><code>#define PHYSICS_FPS 120.0f #define PHYSICS_DT (1.0f / PHYSICS_FPS)
+
+void BallManager::Update(float deltaTime) { m_accumulator += deltaTime;
+
+while (m_accumulator >= PHYSICS_DT) { PhysicsUpdate(PHYSICS_DT); m_accumulator -= PHYSICS_DT; } }</code></pre>
+
+<h3>10.2 CCDを用いた物理演算</h3> <pre><code>void BallManager::PhysicsUpdate(float deltaTime) { float remainingTime = deltaTime;
+
+while (remainingTime > EPSILON) { CollisionInfo collision;
+
+// 残り時間内で最も早い衝突を検索 bool found = FindEarliestCollision( remainingTime, collision );
+
+// 衝突がなければ残り時間分だけ移動 if (!found) { AdvanceAllBalls(remainingTime); remainingTime = 0.0f; break; }
+
+// 衝突時刻まで全ボールを移動 AdvanceAllBalls(collision.time);
+
+remainingTime -= collision.time;
+
+// 衝突を解決 ResolveCollision(collision);
+
+// 0秒衝突のループ対策 if (collision.time <= EPSILON) { CorrectOverlaps(); remainingTime -= EPSILON;
+
+if (remainingTime < 0.0f) remainingTime = 0.0f; } }
+
+// 物理演算終了後に描画用Transformへ反映 }</code></pre>
+
+<h3>10.3 全ボールの位置更新</h3> <pre><code>void BallManager::AdvanceAllBalls(float deltaTime) { for (int i = 0; i < m_ballCount; i++) { BallActor\* ball = m_balls\[i\];
+
+if (ball->IsPocketed()) continue;
+
+Vector3 position = ball->GetPosition(); Vector3 velocity = ball->GetVelocity();
+
+position += velocity \* deltaTime;
+
+ball->SetPosition(position); } }</code></pre>
+
+<h3>10.4 最も早い衝突の検索</h3> <pre><code>bool BallManager::FindEarliestCollision( float remainingTime, CollisionInfo& result) { result.type = COLLISION_NONE; result.time = remainingTime;
+
+bool found = false;
+
+// ボール同士の衝突 for (int i = 0; i < m_ballCount; i++) { for (int j = i + 1; j < m_ballCount; j++) { BallActor\* a = m_balls\[i\]; BallActor\* b = m_balls\[j\];
+
+if (a->IsPocketed() || b->IsPocketed()) continue;
+
+CollisionInfo info;
+
+if (CheckBallBallCollision( a, b, remainingTime, info)) { if (!found || info.time < result.time) { result = info; found = true; } } } }
+
+// ボールとクッションの衝突 for (int i = 0; i < m_ballCount; i++) { BallActor\* ball = m_balls\[i\];
+
+if (ball->IsPocketed()) continue;
+
+for (int j = 0; j < m_cushionCount; j++) { CollisionLine line = m_cushions\[j\]->GetCollisionLine();
+
+CollisionInfo info;
+
+if (CheckBallLineCollision( ball, line, remainingTime, info)) { if (!found || info.time < result.time) { result = info; found = true; } } } }
+
+return found; }</code></pre> </section>
+
+<section> <h2>11. ボール同士のCCD実装</h2> <pre><code>bool BallManager::CheckBallBallCollision( BallActor\* a, BallActor\* b, float maxTime, CollisionInfo& result) { Vector3 p = b->GetPosition() - a->GetPosition(); Vector3 v = b->GetVelocity() - a->GetVelocity();
+
+float radius = a->GetRadius() + b->GetRadius();
+
+float qa = Dot(v, v); float qb = 2.0f \* Dot(p, v); float qc = Dot(p, p) - radius \* radius;
+
+// 相対速度がほぼ0 if (qa <= EPSILON) return false;
+
+float discriminant = qb \* qb - 4.0f \* qa \* qc;
+
+if (discriminant < 0.0f) return false;
+
+float sqrtD = sqrtf(discriminant);
+
+float t = (-qb - sqrtD) / (2.0f \* qa);
+
+if (t < 0.0f || t > maxTime) return false;
+
+Vector3 hitPosition = p + v \* t;
+
+// 接近中かどうかを確認 if (Dot(hitPosition, v) >= 0.0f) return false;
+
+result.type = COLLISION_BALL_BALL; result.ballA = a; result.ballB = b; result.time = t; result.normal = Normalize(hitPosition);
+
+return true; }</code></pre>
+
+<div class="warning"> このコードは初期状態でボール同士が重なっていないことを前提とした基本形である。 すでに重なっている場合は、衝突時刻を求める前に位置補正を行う必要がある。 </div> </section>
+
+<section> <h2>12. ボールとクッションのCCD実装</h2> <pre><code>bool BallManager::CheckBallLineCollision( BallActor\* ball, CollisionLine& line, float maxTime, CollisionInfo& result) { Vector3 p = ball->GetPosition(); Vector3 v = ball->GetVelocity(); Vector3 n = line.normal;
+
+float distance = Dot(p - line.start, n); float normalVelocity = Dot(v, n);
+
+// クッションに近づいていない if (normalVelocity >= -EPSILON) return false;
+
+// 衝突までの時間 float t = (ball->GetRadius() - distance) / normalVelocity;
+
+if (t < 0.0f || t > maxTime) return false;
+
+// 衝突時のボール中心位置 Vector3 hitPosition = p + v \* t;
+
+// 線分上に衝突するか確認 Vector3 segment = line.end - line.start;
+
+float segmentLengthSquared = Dot(segment, segment);
+
+if (segmentLengthSquared <= EPSILON) return false;
+
+float u = Dot( hitPosition - line.start, segment ) / segmentLengthSquared;
+
+if (u < 0.0f || u > 1.0f) return false;
+
+result.type = COLLISION_BALL_CUSHION; result.ballA = ball; result.ballB = nullptr; result.line = &line; result.time = t; result.normal = n;
+
+return true; }</code></pre>
+
+<div class="warning"> 上記はクッション線分の本体部分を判定する基本形である。 ジョーやクッション端部では、線分の端点を円として判定する処理も追加する。 端点判定を行わないと、線分の端を斜めに通過するボールを見逃す可能性がある。 </div> </section>
+
+<section> <h2>13. 衝突後の速度計算</h2>
+
+<h3>13.1 ボールとクッション</h3> <p> クッションは固定されているため、ボールの速度の法線方向成分を反転させる。 反発係数eによって、衝突後に残る速度を調整する。 </p> <div class="formula"> V' = V - (1 + e)(V・N)N </div>
+
+<pre><code>void BallManager::ResolveBallCushionCollision( const CollisionInfo& collision) { BallActor\* ball = collision.ballA;
+
+Vector3 velocity = ball->GetVelocity(); Vector3 normal = collision.normal;
+
+float vn = Dot(velocity, normal);
+
+if (vn >= 0.0f) return;
+
+float restitution = collision.line->restitution;
+
+Vector3 newVelocity = velocity - normal \* ((1.0f + restitution) \* vn);
+
+ball->SetVelocity(newVelocity); }</code></pre>
+
+<h3>13.2 ボール同士</h3> <p> ボール同士の衝突では、質量と反発係数を考慮して衝撃量を計算する。 </p> <div class="formula"> j = -(1 + e)(Vrel・N) / (1/mA + 1/mB) </div> <p>衝撃量jを用いて、それぞれの速度を更新する。</p> <div class="formula"> VA' = VA - (j/mA)N VB' = VB + (j/mB)N </div>
+
+<pre><code>void BallManager::ResolveBallBallCollision( const CollisionInfo& collision) { BallActor\* a = collision.ballA; BallActor\* b = collision.ballB;
+
+Vector3 n = collision.normal;
+
+Vector3 va = a->GetVelocity(); Vector3 vb = b->GetVelocity();
+
+Vector3 relativeVelocity = vb - va;
+
+float velocityAlongNormal = Dot(relativeVelocity, n);
+
+// すでに離れている場合 if (velocityAlongNormal >= 0.0f) return;
+
+float ma = a->GetMass(); float mb = b->GetMass();
+
+float restitution = a->GetRestitution() < b->GetRestitution() ? a->GetRestitution() : b->GetRestitution();
+
+float impulse = -(1.0f + restitution) \* velocityAlongNormal / (1.0f / ma + 1.0f / mb);
+
+Vector3 impulseVector = n \* impulse;
+
+va -= impulseVector / ma; vb += impulseVector / mb;
+
+a->SetVelocity(va); b->SetVelocity(vb); }</code></pre>
+
+<h3>13.3 衝突の種類による処理分岐</h3> <pre><code>void BallManager::ResolveCollision( const CollisionInfo& collision) { if (collision.type == COLLISION_BALL_BALL) { ResolveBallBallCollision(collision); } else if (collision.type == COLLISION_BALL_CUSHION) { ResolveBallCushionCollision(collision); } }</code></pre> </section>
+
+<section> <h2>14. クッションとテーブルの管理</h2> <p> TableManagerはテーブル全体とクッションを管理する。 BallManagerはTableManagerからクッションの衝突線分を取得し、 ボールとの衝突を判定する。 </p> <pre><code>class TableManager { private: TableActor\* m_tableActor;
+
+CushionActor\* m_cushions\[MAX_CUSHIONS\]; int m_cushionCount;
+
+public: int GetCushionCount() const { return m_cushionCount; }
+
+CushionActor\* GetCushion(int ind
